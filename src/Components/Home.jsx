@@ -8,9 +8,7 @@ import {
   FaLock,
   FaHeadset,
   FaCheckCircle,
-  FaQuoteLeft,
 } from "react-icons/fa";
-import { toast } from "react-toastify";
 
 // Data & Components
 import { products } from "./BlogData/BlogData";
@@ -25,7 +23,11 @@ import marbleChakla from "../assets/Images/sarmika.png";
 // Animation Variants
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: "easeOut" },
+  },
 };
 
 const staggerContainer = {
@@ -38,12 +40,20 @@ const staggerContainer = {
 
 export default function Home() {
   const [current, setCurrent] = useState(0);
-  const [email, setEmail] = useState("");
 
   const slides = [
-    { title: "Premium Wooden Belan", img: belan, bg: "bg-orange-900" },
-    { title: "Babul Special Belan", img: babolBelan, bg: "bg-blue-900" },
-    { title: "Marble Chakla Set", img: marbleChakla, bg: "bg-purple-900" },
+    {
+      title: "Premium Wooden Belan",
+      img: belan,
+    },
+    {
+      title: "Babul Special Belan",
+      img: babolBelan,
+    },
+    {
+      title: "Marble Chakla Set",
+      img: marbleChakla,
+    },
   ];
 
   const categories = [
@@ -66,9 +76,9 @@ export default function Home() {
   }, [nextSlide]);
 
   return (
-    <div className="bg-gray-100 min-h-screen font-sans overflow-x-hidden">
-      {/* 1. HERO SLIDER */}
-      <section className="relative min-h-[600px] md:h-[650px] overflow-hidden">
+    <div className="bg-white min-h-screen font-sans overflow-x-hidden text-gray-900">
+      {/* HERO SECTION */}
+      <section className="relative min-h-[650px] overflow-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
@@ -76,72 +86,86 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8 }}
-            className={`absolute inset-0 ${slides[current].bg}`}
+            className="absolute inset-0 bg-gradient-to-br from-white via-orange-50 to-yellow-50"
           >
-            <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-gray-100" />
-
-            <div className="container mx-auto px-6 h-full flex flex-col md:flex-row items-center justify-center md:justify-between pt-20 pb-32 md:py-0">
+            <div className="container mx-auto px-6 h-full flex flex-col md:flex-row items-center justify-between pt-24 pb-20">
+              {/* LEFT CONTENT */}
               <motion.div
                 initial={{ x: -100, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ delay: 0.2 }}
-                className="text-white z-10 md:w-1/2 text-center md:text-left mb-8 md:mb-0"
+                className="z-10 md:w-1/2 text-center md:text-left"
               >
-                <span className="inline-block px-3 py-1 rounded bg-orange-500 text-[10px] md:text-xs font-bold uppercase tracking-widest mb-4">
-                  Factory Direct Pricing
+                <span className="inline-block px-4 py-2 rounded-full bg-orange-100 text-orange-700 text-xs font-bold uppercase tracking-widest mb-6 shadow-sm">
+                  Premium Kitchen Collection
                 </span>
-                <h1 className="text-4xl md:text-7xl font-black mb-4 leading-tight">
+
+                <h1 className="text-5xl md:text-7xl font-black leading-tight mb-6 text-gray-900">
                   {slides[current].title}
                 </h1>
-                <p className="text-base md:text-xl mb-8 opacity-90 max-w-md mx-auto md:mx-0">
-                  Experience the art of traditional cooking with our handcrafted
-                  tools.
+
+                <p className="text-gray-600 text-lg md:text-xl mb-8 max-w-lg leading-relaxed mx-auto md:mx-0">
+                  Experience handcrafted kitchen tools made with premium wood
+                  and marble craftsmanship for modern homes.
                 </p>
-                <Link
-                  to="/product"
-                  className="bg-yellow-400 text-black px-10 py-3 md:px-12 md:py-4 rounded-full font-black hover:scale-105 transition-transform shadow-xl inline-block"
-                >
-                  Explore Collection
-                </Link>
+
+                <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                  <Link
+                    to="/product"
+                    className="bg-orange-500 hover:bg-orange-600 text-white px-10 py-4 rounded-full font-bold shadow-xl hover:scale-105 transition-all duration-300"
+                  >
+                    Explore Collection
+                  </Link>
+
+                  <Link
+                    to="/product"
+                    className="border-2 border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white px-10 py-4 rounded-full font-bold transition-all duration-300"
+                  >
+                    Shop Now
+                  </Link>
+                </div>
               </motion.div>
 
+              {/* RIGHT IMAGE */}
               <motion.div
                 initial={{ scale: 0.8, opacity: 0, rotate: -10 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 transition={{ delay: 0.4, type: "spring" }}
-                className="md:w-1/2 flex justify-center z-10"
+                className="md:w-1/2 flex justify-center mt-10 md:mt-0"
               >
                 <img
                   src={slides[current].img}
                   alt={slides[current].title}
-                  className="w-full max-w-[260px] md:max-w-[500px] object-contain drop-shadow-2xl"
+                  className="w-full max-w-[280px] md:max-w-[520px] object-contain drop-shadow-[0_20px_40px_rgba(255,140,0,0.35)] hover:scale-105 transition-transform duration-500"
                 />
               </motion.div>
             </div>
           </motion.div>
         </AnimatePresence>
 
+        {/* SLIDER BUTTONS */}
         <button
           onClick={prevSlide}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-30 p-2 text-white/30 hover:text-white hidden md:block"
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-30 hidden md:flex items-center justify-center bg-white shadow-xl w-14 h-14 rounded-full text-orange-500 hover:bg-orange-500 hover:text-white transition-all"
         >
-          <FaChevronLeft size={48} />
+          <FaChevronLeft size={20} />
         </button>
+
         <button
           onClick={nextSlide}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-30 p-2 text-white/30 hover:text-white hidden md:block"
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-30 hidden md:flex items-center justify-center bg-white shadow-xl w-14 h-14 rounded-full text-orange-500 hover:bg-orange-500 hover:text-white transition-all"
         >
-          <FaChevronRight size={48} />
+          <FaChevronRight size={20} />
         </button>
       </section>
 
-      {/* 2. OVERLAPPING CATEGORY CARDS - Added Stagger Animation */}
+      {/* CATEGORY SECTION */}
       <motion.section
         variants={staggerContainer}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
-        className="relative -mt-20 md:-mt-32 z-40 px-6 max-w-7xl mx-auto"
+        className="relative -mt-16 z-40 px-6 max-w-7xl mx-auto"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {categories.map((cat, i) => (
@@ -149,28 +173,31 @@ export default function Home() {
               key={i}
               variants={fadeInUp}
               whileHover={{ y: -10 }}
-              className="bg-white p-6 shadow-2xl rounded-xl flex flex-col h-80 border border-gray-100"
+              className="bg-white/90 backdrop-blur-lg p-6 shadow-lg hover:shadow-2xl rounded-3xl flex flex-col h-80 border border-orange-100 transition-all duration-300"
             >
-              <div className="flex justify-between items-start mb-2">
-                <h3 className="text-xl font-black text-gray-800 uppercase tracking-tighter">
+              <div className="flex justify-between items-start mb-3">
+                <h3 className="text-xl font-black text-gray-800 uppercase">
                   {cat.name}
                 </h3>
-                <span className="text-[10px] bg-gray-100 px-2 py-1 rounded-full font-bold text-gray-500">
+
+                <span className="text-[10px] bg-orange-100 text-orange-600 px-3 py-1 rounded-full font-bold">
                   {cat.count}
                 </span>
               </div>
+
               <div className="flex-grow flex items-center justify-center overflow-hidden">
                 <img
                   src={cat.img}
                   alt={cat.name}
-                  className="h-32 object-contain"
+                  className="h-36 object-contain hover:scale-110 transition-transform duration-500"
                 />
               </div>
+
               <Link
                 to="/product"
                 className="text-orange-600 text-sm font-black mt-4 flex items-center gap-2 group"
               >
-                Shop Now{" "}
+                Shop Now
                 <span className="group-hover:translate-x-2 transition-transform">
                   →
                 </span>
@@ -180,8 +207,8 @@ export default function Home() {
         </div>
       </motion.section>
 
-      {/* 3. NEW SECTION: BRAND STORY (The "Extra" Section) */}
-      <section className="py-24 px-6 overflow-hidden">
+      {/* BRAND STORY */}
+      <section className="py-28 px-6 overflow-hidden">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -189,11 +216,12 @@ export default function Home() {
             viewport={{ once: true }}
             className="md:w-1/2 relative"
           >
-            <div className="absolute -top-10 -left-10 w-32 h-32 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+            <div className="absolute -top-10 -left-10 w-40 h-40 bg-orange-200 rounded-full blur-3xl opacity-50 animate-blob"></div>
+
             <img
               src={belan}
               alt="Craftsmanship"
-              className="relative z-10 rounded-2xl shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500"
+              className="relative z-10 rounded-3xl shadow-2xl hover:scale-105 transition-transform duration-500 bg-white p-6"
             />
           </motion.div>
 
@@ -203,62 +231,74 @@ export default function Home() {
             viewport={{ once: true }}
             className="md:w-1/2"
           >
-            <h2 className="text-4xl font-black text-gray-900 mb-6 tracking-tighter">
-              Legacy of <span className="text-orange-600">Handcrafted</span>{" "}
-              Excellence
+            <span className="text-orange-500 font-bold uppercase tracking-widest">
+              Our Story
+            </span>
+
+            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mt-4 mb-6 leading-tight">
+              Legacy of Handcrafted Excellence
             </h2>
+
             <p className="text-gray-600 text-lg mb-6 leading-relaxed">
-              For over three generations, we have been perfecting the art of
-              kitchen tools. Each Belan and Chakla is carved from single-piece
-              seasoned wood, ensuring zero splinters and a lifetime of smooth
-              rotis.
+              For generations, we have crafted premium wooden Belan and marble
+              Chakla with precision and traditional techniques that bring beauty
+              and durability to every kitchen.
             </p>
+
             <div className="grid grid-cols-2 gap-6 mb-8">
-              <div>
-                <h4 className="font-bold text-gray-900">100% Organic</h4>
+              <div className="bg-orange-50 p-5 rounded-2xl">
+                <h4 className="font-bold text-gray-900 mb-2">100% Organic</h4>
+
                 <p className="text-sm text-gray-500">
-                  No chemical polishes used.
+                  Natural wood with zero chemicals.
                 </p>
               </div>
-              <div>
-                <h4 className="font-bold text-gray-900">Artisan Made</h4>
+
+              <div className="bg-orange-50 p-5 rounded-2xl">
+                <h4 className="font-bold text-gray-900 mb-2">
+                  Artisan Crafted
+                </h4>
+
                 <p className="text-sm text-gray-500">
-                  Supporting local woodcarvers.
+                  Supporting skilled local craftsmen.
                 </p>
               </div>
             </div>
-            <button className="border-b-2 border-orange-600 font-bold text-orange-600 pb-1 hover:text-orange-700 transition-colors">
-              Read Our Full Story
+
+            <button className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-full font-bold shadow-lg transition-all">
+              Read Full Story
             </button>
           </motion.div>
         </div>
       </section>
 
-      {/* 4. BEST SELLERS - With Scroll Animation */}
+      {/* PRODUCTS */}
       <motion.section
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
-        className="py-10 px-6 max-w-7xl mx-auto"
+        className="py-16 px-6 max-w-7xl mx-auto"
       >
         <div className="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
           <div>
-            <h2 className="text-3xl font-black text-gray-900 tracking-tighter uppercase">
-              Top Rated
+            <span className="text-orange-500 font-bold uppercase tracking-widest">
+              Best Products
+            </span>
+
+            <h2 className="text-4xl font-black text-gray-900 mt-2">
+              Top Rated Collection
             </h2>
-            <p className="text-gray-500">
-              The most loved tools by professional chefs
-            </p>
           </div>
+
           <Link
             to="/product"
-            className="bg-gray-900 text-white px-8 py-3 rounded-full font-bold text-sm hover:bg-orange-600 transition-all"
+            className="bg-orange-500 text-white px-8 py-3 rounded-full font-bold hover:bg-orange-600 transition-all"
           >
             View All Products
           </Link>
         </div>
 
-        <div className="flex overflow-x-auto gap-6 pb-10 no-scrollbar">
+        <div className="flex overflow-x-auto gap-6 pb-8 no-scrollbar">
           {products.slice(0, 8).map((product, index) => (
             <motion.div
               key={index}
@@ -271,18 +311,30 @@ export default function Home() {
         </div>
       </motion.section>
 
-      {/* 5. TRUST FEATURES - Animated Grid */}
-      <section className="py-20 bg-gray-900 text-white">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 px-6">
+      {/* TRUST SECTION */}
+      <section className="py-24 bg-gradient-to-r from-orange-50 to-yellow-50">
+        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 px-6">
           {[
-            { icon: <FaTruck />, t: "Rapid Delivery", d: "Pan India Shipping" },
+            {
+              icon: <FaTruck />,
+              title: "Fast Delivery",
+              desc: "Pan India Shipping",
+            },
             {
               icon: <FaCheckCircle />,
-              t: "Pure Materials",
-              d: "Authentic Wood",
+              title: "Pure Materials",
+              desc: "Authentic Wood",
             },
-            { icon: <FaLock />, t: "Encrypted Pay", d: "Safe Checkout" },
-            { icon: <FaHeadset />, t: "Live Support", d: "Expert Help" },
+            {
+              icon: <FaLock />,
+              title: "Secure Payment",
+              desc: "100% Safe Checkout",
+            },
+            {
+              icon: <FaHeadset />,
+              title: "24/7 Support",
+              desc: "Always Ready to Help",
+            },
           ].map((item, i) => (
             <motion.div
               key={i}
@@ -290,33 +342,61 @@ export default function Home() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
               viewport={{ once: true }}
-              className="flex flex-col items-center text-center"
+              className="bg-white p-8 rounded-3xl shadow-lg text-center hover:shadow-2xl transition-all"
             >
-              <div className="text-3xl mb-4 text-orange-500">{item.icon}</div>
-              <h4 className="font-bold uppercase tracking-widest text-sm">
-                {item.t}
+              <div className="inline-flex items-center justify-center text-4xl mb-5 text-orange-500 bg-orange-100 w-20 h-20 rounded-full shadow-md">
+                {item.icon}
+              </div>
+
+              <h4 className="font-bold text-lg text-gray-900 mb-2">
+                {item.title}
               </h4>
-              <p className="text-xs text-gray-400 mt-2">{item.d}</p>
+
+              <p className="text-sm text-gray-500">{item.desc}</p>
             </motion.div>
           ))}
         </div>
       </section>
 
+      {/* TESTIMONIALS */}
       <Testimonials />
 
+      {/* CUSTOM STYLE */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes blob {
-          0% { transform: translate(0px, 0px) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
-          100% { transform: translate(0px, 0px) scale(1); }
-        }
-        .animate-blob { animation: blob 7s infinite; }
-      `,
+          .no-scrollbar::-webkit-scrollbar {
+            display: none;
+          }
+
+          .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+          }
+
+          @keyframes blob {
+            0% {
+              transform: translate(0px, 0px) scale(1);
+            }
+            33% {
+              transform: translate(30px, -50px) scale(1.1);
+            }
+            66% {
+              transform: translate(-20px, 20px) scale(0.9);
+            }
+            100% {
+              transform: translate(0px, 0px) scale(1);
+            }
+          }
+
+          .animate-blob {
+            animation: blob 7s infinite;
+          }
+
+          body {
+            background: #ffffff;
+          }
+        `,
         }}
       />
     </div>

@@ -50,10 +50,10 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-white py-16 px-4 md:px-6 relative overflow-hidden font-sans">
       {/* Decorative Background Accents */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-orange-100/50 rounded-full blur-[120px] -z-10" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gray-100 rounded-full blur-[120px] -z-10" />
+      <div className="absolute top-0 right-0 w-125 h-125 bg-orange-100/50 rounded-full blur-30 -z-10" />
+      <div className="absolute bottom-0 left-0 w-125 h-125 bg-gray-100 rounded-full blur-30 -z-10" />
 
-      <div className="max-w-[1200px] mx-auto">
+      <div className="max-w-300 mx-auto">
         {/* Header Section */}
         <div className="text-center mb-20">
           <motion.span
@@ -114,7 +114,7 @@ export default function Contact() {
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
-            className="lg:col-span-3 bg-[#0f172a] p-8 md:p-12 rounded-[3.5rem] shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] relative overflow-hidden"
+            className="lg:col-span-3 bg-[#0f172a] p-8 md:p-12 rounded-4xl shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-40 h-40 bg-orange-600/10 rounded-bl-full" />
 
@@ -188,7 +188,7 @@ export default function Contact() {
           whileInView={{ opacity: 1, y: 0 }}
           initial={{ opacity: 0, y: 30 }}
           viewport={{ once: true }}
-          className="bg-gray-100 rounded-[3.5rem] h-[500px] overflow-hidden border-[12px] border-white shadow-2xl"
+          className="bg-gray-100 rounded-4xl h-125 overflow-hidden border-12 border-white shadow-2xl"
         >
           <iframe
             title="AG Traders Location"
@@ -211,7 +211,7 @@ function ContactCard({ icon, title, detail, color }) {
   return (
     <motion.div
       whileHover={{ x: 10 }}
-      className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm flex items-center gap-5 transition-all group cursor-pointer"
+      className="bg-white p-6 rounded-4xl border border-gray-100 shadow-sm flex items-center gap-5 transition-all group cursor-pointer"
     >
       <div
         className={`w-14 h-14 ${color} rounded-2xl flex items-center justify-center text-xl transition-all group-hover:scale-110 shadow-sm`}

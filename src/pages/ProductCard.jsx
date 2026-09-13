@@ -48,7 +48,7 @@ export default function ProductCard({ product }) {
   return (
     <motion.div
       whileHover={{ y: -8 }}
-      className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group flex flex-col h-full relative"
+      className="bg-white rounded-4xl shadow-sm hover:shadow-2xl transition-all duration-300 border border-gray-100 overflow-hidden group flex flex-col h-full relative"
     >
       {/* Success Notification */}
       <AnimatePresence>
@@ -66,6 +66,7 @@ export default function ProductCard({ product }) {
 
       {/* Image Area with Overlay Link */}
       <div className="relative h-56 overflow-hidden bg-gray-50">
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white/80 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />
         <Link to={`/product/${product.slug}`} className="block h-full w-full">
           <img
             src={product.image || fallbackImage}

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "seed:products": "node addProducts.js",
     "preview": "vite preview",
     "payment-server": "node payment-server.js"
   },

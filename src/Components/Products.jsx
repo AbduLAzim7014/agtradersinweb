@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useLocation, Link } from "react-router-dom";
 import ProductCard from "../pages/ProductCard";
 import { getProducts } from "../services/productService";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,11 +8,14 @@ import { products as localProducts } from "./BlogData/BlogData";
 
 export default function Products() {
   const { category: categoryParam } = useParams();
+  const location = useLocation();
+  const urlParams = new URLSearchParams(location.search);
+  const urlSearchQuery = urlParams.get("search") || "";
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortBy, setSortBy] = useState("popular");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(urlSearchQuery);
   const [priceRange, setPriceRange] = useState([0, 5000]); // Optimized range
   const [minRating, setMinRating] = useState(0);
   const [inStockOnly, setInStockOnly] = useState(true);
@@ -54,6 +57,10 @@ export default function Products() {
       setSelectedCategory("All");
     }
   }, [categoryParam, categories]);
+
+  useEffect(() => {
+    setSearchQuery(urlSearchQuery);
+  }, [urlSearchQuery]);
 
   // Main Filtering and Sorting Logic
   const filteredProducts = useMemo(() => {
@@ -126,7 +133,7 @@ export default function Products() {
       className="min-h-screen bg-gray-50 pb-20"
     >
       {/* Hero Section */}
-      <div className="bg-gradient-to-r from-orange-600 to-orange-700 text-white py-12 shadow-lg">
+      <div className="bg-linear-to-r from-orange-600 to-orange-700 text-white py-12 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <motion.h1
             initial={{ y: -20 }}

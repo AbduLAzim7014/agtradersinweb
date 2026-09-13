@@ -7,13 +7,15 @@ import Faq from "../Components/Faq";
 
 export default function RootLayout() {
   return (
-    <>
+    <div className="min-h-screen flex flex-col">
       <Navigation />
       <Header />
-      <Outlet />
+      <main className="flex-1">
+        <Outlet />
+      </main>
 
       <Faq />
       <Footer />
-    </>
+    </div>
   );
 }

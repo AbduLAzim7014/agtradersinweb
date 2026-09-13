@@ -577,6 +577,13 @@ const addProductsToFirestore = async () => {
       await addDoc(collection(db, "products"), product);
       console.log(`✅ Added: ${product.name}`);
     } catch (error) {
+      console.error(`Failed: ${product.name}`, error.message);
+    }
+  }
+  console.log("Product upload complete.");
+};
+
+addProductsToFirestore();
       console.error(`❌ Error adding ${product.name}:`, error);
     }
   }

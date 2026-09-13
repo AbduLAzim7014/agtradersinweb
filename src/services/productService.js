@@ -1,52 +1,67 @@
 import {
+  addDoc,
   collection,
-  getDocs,
+  deleteDoc,
   doc,
   getDoc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
+  getDocs,
   query,
+  updateDoc,
   where,
 } from "firebase/firestore";
 import { db } from "../pages/config/firebase";
+import { products as localProducts } from "../Components/BlogData/BlogData";
+
+const productsCollection = collection(db, "products");
 
 export const getProducts = async () => {
-  const querySnapshot = await getDocs(collection(db, "products"));
-  return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  try {
+    const snapshot = await getDocs(productsCollection);
+    return snapshot.docs.map((productDoc) => ({
+      id: productDoc.id,
+      ...productDoc.data(),
+    }));
+  } catch {
+    return localProducts;
+  }
 };
 
 export const getProductById = async (id) => {
-  const docRef = doc(db, "products", id);
-  const docSnap = await getDoc(docRef);
-  if (docSnap.exists()) {
-    return { id: docSnap.id, ...docSnap.data() };
-  } else {
-    return null;
+  const localProduct = localProducts.find(
+    (product) => String(product.id) === String(id),
+  );
+  try {
+    const productDoc = await getDoc(doc(db, "products", String(id)));
+    return productDoc.exists()
+      ? { id: productDoc.id, ...productDoc.data() }
+      : localProduct || null;
+  } catch {
+    return localProduct || null;
   }
 };
 
 export const getProductBySlug = async (slug) => {
-  const q = query(collection(db, "products"), where("slug", "==", slug));
-  const querySnapshot = await getDocs(q);
-  if (!querySnapshot.empty) {
-    const doc = querySnapshot.docs[0];
-    return { id: doc.id, ...doc.data() };
-  } else {
+  try {
+    const snapshot = await getDocs(
+      query(productsCollection, where("slug", "==", slug)),
+    );
+    if (!snapshot.empty) {
+      const productDoc = snapshot.docs[0];
+      return { id: productDoc.id, ...productDoc.data() };
+    }
+  } catch {
+    return localProducts.find((product) => product.slug === slug) || null;
+  }
+  return localProducts.find((product) => product.slug === slug) || null;
+};
+
+export const addProduct = (product) => addDoc(productsCollection, product);
+
+export const updateProduct = async (id, product) => {
+  try {
+    return await updateDoc(doc(db, "products", String(id)), product);
+  } catch (error) {
     return null;
   }
 };
-
-export const addProduct = async (product) => {
-  return await addDoc(collection(db, "products"), product);
-};
-
-export const updateProduct = async (id, product) => {
-  const docRef = doc(db, "products", id);
-  return await updateDoc(docRef, product);
-};
-
-export const deleteProduct = async (id) => {
-  const docRef = doc(db, "products", id);
-  return await deleteDoc(docRef);
-};
+export const deleteProduct = (id) => deleteDoc(doc(db, "products", String(id)));

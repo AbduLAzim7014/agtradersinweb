@@ -26,9 +26,7 @@ export default function Orders() {
       try {
         const fetchedOrders = await getOrders(auth.currentUser.uid);
         // Sort by date descending (Newest first)
-        setOrders(
-          fetchedOrders.sort((a, b) => new Date(b.date) - new Date(a.date)),
-        );
+        setOrders(fetchedOrders);
       } catch (error) {
         toast.error("Failed to load orders");
       }
@@ -98,7 +96,9 @@ export default function Orders() {
                       Date
                     </p>
                     <p className="text-gray-800">
-                      {new Date(order.date).toLocaleDateString() || "Recently"}
+                      {new Date(
+                        order.createdAt || order.date || Date.now(),
+                      ).toLocaleDateString()}
                     </p>
                   </div>
                   <div>

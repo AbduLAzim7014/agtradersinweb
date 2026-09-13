@@ -27,23 +27,39 @@ export default function Index() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    let settled = false;
+    const finishLoading = (currentUser) => {
+      if (settled) return;
+      settled = true;
       setUser(currentUser);
       setLoading(false);
-    });
+    };
 
-    return () => unsubscribe();
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = onAuthStateChanged(auth, finishLoading, () =>
+        finishLoading(null),
+      );
+    } catch {
+      finishLoading(null);
+    }
+
+    const fallbackTimer = window.setTimeout(() => finishLoading(null), 3000);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      unsubscribe();
+    };
   }, []);
 
   // 🔴 IMPORTANT FIX
   if (loading) {
     return (
-      <div className="h-screen flex justify-center items-center text-xl">
-        <img
-          className="loading-img"
-          src="https://www.freepik.com/premium-vector/loading-bar-progress-icon_49253496.htm#fromView=keyword&page=1&position=31&uuid=5196bdb8-07d9-487f-b8a1-1f8de8b4ad79&query=Loading"
-          alt=""
-        />
+      <div className="h-screen flex flex-col justify-center items-center gap-4 text-xl">
+        <div className="w-12 h-12 rounded-full border-4 border-orange-500 border-t-transparent animate-spin" />
+        <span className="text-sm font-semibold text-gray-500">
+          Loading AG Traders...
+        </span>
       </div>
     );
   }

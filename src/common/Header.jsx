@@ -23,12 +23,6 @@ const menuItems = [
   { name: "Contact", path: "/contact" },
 ];
 
-const categoryItems = [
-  { name: "Chakla", path: "/product/category/chakla" },
-  { name: "Belan", path: "/product/category/belan" },
-  { name: "Marble", path: "/product/category/marble" },
-];
-
 export default function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [productsList, setProductsList] = useState([]);
@@ -46,13 +40,50 @@ export default function Header() {
   const location = useLocation();
 
   const { totalItems } = useCart();
-  const { wishlist } = useWishlist();
+  const { items: wishlist } = useWishlist();
   const wishlistCount = wishlist?.length || 0;
 
   // 1. Auth Listener
   useEffect(() => {
     return onAuthStateChanged(auth, (currentUser) => setUser(currentUser));
   }, []);
+  const categoryItems = [
+    {
+      name: "Chakla",
+      path: "/product/category/chakla",
+      image:
+        "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400",
+    },
+    {
+      name: "Belan",
+      path: "/product/category/belan",
+      image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=400",
+    },
+    {
+      name: "Marble",
+      path: "/product/category/marble",
+      image:
+        "https://images.unsplash.com/photo-1517705008128-361805f42e86?w=400",
+    },
+    {
+      name: "Kitchen Tools",
+      path: "/product/category/tools",
+      image:
+        "https://images.unsplash.com/photo-1585515656973-94f1d0f4d0c8?w=400",
+    },
+    {
+      name: "Stone Products",
+      path: "/product/category/stone",
+      image:
+        "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=400",
+    },
+    {
+      name: "Premium Collection",
+      path: "/product/category/premium",
+      image:
+        "https://images.unsplash.com/photo-1600566753151-384129cf4e3e?w=400",
+    },
+  ];
 
   // 2. Scroll Listener
   useEffect(() => {
@@ -158,16 +189,51 @@ export default function Header() {
                   )}
                 </Link>
                 {item.name === "Products" && (
-                  <div className="absolute top-full left-0 w-48 bg-white shadow-2xl rounded-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible translate-y-2 group-hover:translate-y-0 transition-all p-2">
-                    {categoryItems.map((cat) => (
-                      <Link
-                        key={cat.name}
-                        to={cat.path}
-                        className="block px-4 py-2.5 text-sm rounded-lg hover:bg-orange-50 font-bold text-gray-700"
-                      >
-                        {cat.name}
-                      </Link>
-                    ))}
+                  <div className="absolute left-1/2 -translate-x-1/2 top-full pt-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                    <div className="w-237.5 bg-white rounded-3xl shadow-2xl border overflow-hidden">
+                      <div className="bg-linear-to-r from-orange-500 to-orange-600 p-6">
+                        <h2 className="text-2xl font-black text-white">
+                          Explore Categories
+                        </h2>
+                        <p className="text-orange-100 text-sm">
+                          Premium Kitchen Collection
+                        </p>
+                      </div>
+
+                      <div className="p-6">
+                        <div className="grid grid-cols-3 gap-6">
+                          {categoryItems.map((cat) => (
+                            <Link
+                              key={cat.name}
+                              to={cat.path}
+                              className="group/card rounded-2xl overflow-hidden border hover:shadow-xl transition-all"
+                            >
+                              <div className="h-44 overflow-hidden">
+                                <img
+                                  src={cat.image}
+                                  alt={cat.name}
+                                  className="w-full h-full object-cover group-hover/card:scale-110 transition duration-500"
+                                />
+                              </div>
+
+                              <div className="p-4">
+                                <h3 className="font-black text-lg group-hover/card:text-orange-600">
+                                  {cat.name}
+                                </h3>
+
+                                <p className="text-sm text-gray-500 mt-1">
+                                  Premium Quality Products
+                                </p>
+
+                                <div className="mt-3 text-orange-600 font-bold text-sm">
+                                  Shop Now →
+                                </div>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -202,7 +268,7 @@ export default function Header() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className="absolute top-full mt-3 w-80 right-0 bg-white shadow-2xl rounded-2xl border border-gray-100 overflow-hidden z-[60]"
+                    className="absolute top-full mt-3 w-80 right-0 bg-white shadow-2xl rounded-2xl border border-gray-100 overflow-hidden z-60"
                   >
                     <div className="p-2">
                       {filteredProducts.length > 0 ? (
@@ -294,7 +360,7 @@ export default function Header() {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="absolute right-0 mt-3 w-56 bg-white shadow-2xl rounded-[2rem] border p-3 z-50"
+                    className="absolute right-0 mt-3 w-56 bg-white shadow-2xl rounded-4xl border p-3 z-50"
                   >
                     <div className="px-4 py-3 border-b mb-2">
                       <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
@@ -345,7 +411,7 @@ export default function Header() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25 }}
-              className="fixed inset-0 bg-white z-[150] p-6 lg:hidden flex flex-col"
+              className="fixed inset-0 bg-white z-150 p-6 lg:hidden flex flex-col"
             >
               <div className="flex justify-between items-center mb-8">
                 <span className="font-black text-orange-600 italic tracking-tighter text-xl">

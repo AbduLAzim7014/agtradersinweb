@@ -64,14 +64,6 @@ export default function Footer() {
     },
   ];
 
-  const socialLinks = [
-    { icon: FaFaceBook, url: "#", label: "Facebook" },
-    { icon: FaInstagram, url: "#", label: "Instagram" },
-    { icon: FaTwitter, url: "#", label: "Twitter" },
-    { icon: FaYoutube, url: "#", label: "YouTube" },
-    { icon: FaLinkedinIn, url: "#", label: "LinkedIn" },
-  ];
-
   return (
     <footer className="bg-gray-900 text-white">
       {/* Main Footer Content */}
@@ -192,7 +184,7 @@ export default function Footer() {
           className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
         >
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center shrink-0">
               <FaPhone size={20} />
             </div>
             <div>
@@ -207,7 +199,7 @@ export default function Footer() {
           </div>
 
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center shrink-0">
               <FaEnvelope size={20} />
             </div>
             <div>
@@ -222,7 +214,7 @@ export default function Footer() {
           </div>
 
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center shrink-0">
               <FaMapMarkerAlt size={20} />
             </div>
             <div>
@@ -272,6 +264,3 @@ export default function Footer() {
     </footer>
   );
 }
-
-// Fix import error
-const FaFaceBook = FaFacebookF;

@@ -58,7 +58,7 @@ export default function CartPage() {
                       className="flex flex-col sm:flex-row items-center gap-6 p-6 border-b border-gray-50 last:border-0"
                     >
                       {/* IMAGE */}
-                      <div className="w-24 h-24 bg-gray-50 rounded-xl overflow-hidden flex-shrink-0">
+                      <div className="w-24 h-24 bg-gray-50 rounded-xl overflow-hidden shrink-0">
                         <img
                           src={item.image || fallbackImage}
                           alt={item.name}

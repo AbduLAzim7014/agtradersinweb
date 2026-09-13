@@ -7,16 +7,27 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const app = express();
-app.use(cors({ origin: ["http://localhost:5173"] }));
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim());
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+const razorpayKeyId = process.env.RAZORPAY_KEY_ID;
+const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
+const razorpay =
+  razorpayKeyId && razorpayKeySecret
+    ? new Razorpay({ key_id: razorpayKeyId, key_secret: razorpayKeySecret })
+    : null;
 
 app.post("/api/create-order", async (req, res) => {
   const { amount, receipt } = req.body;
+
+  if (!razorpay) {
+    return res.status(503).json({
+      error: "Payment server is not configured with Razorpay keys.",
+    });
+  }
 
   if (!amount || amount <= 0) {
     return res.status(400).json({ error: "Invalid amount" });
@@ -43,9 +54,13 @@ app.post("/api/verify-payment", (req, res) => {
     return res.status(400).json({ error: "Missing payment verification data" });
   }
 
+  if (!razorpayKeySecret) {
+    return res.status(503).json({ error: "Payment server is not configured." });
+  }
+
   const body = razorpay_order_id + "|" + razorpay_payment_id;
   const expectedSignature = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+    .createHmac("sha256", razorpayKeySecret)
     .update(body.toString())
     .digest("hex");
 

@@ -5,15 +5,8 @@ import { toast } from "react-toastify";
 import { addOrder } from "../services/orderService";
 import { getProductById, updateProduct } from "../services/productService";
 import { auth } from "./config/firebase";
-import { loadStripe } from "@stripe/stripe-js";
-import {
-  CardElement,
-  Elements,
-  useStripe,
-  useElements,
-} from "@stripe/react-stripe-js";
-
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+const paymentServerUrl =
+  import.meta.env.VITE_PAYMENT_SERVER_URL || "http://localhost:5000";
 
 const initialState = {
   step: 1,
@@ -52,50 +45,6 @@ function reducer(state, action) {
   }
 }
 
-// Sub-component for Stripe
-function StripePaymentForm({ amount, onSuccess }) {
-  const stripe = useStripe();
-  const elements = useElements();
-  const [processing, setProcessing] = useState(false);
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!stripe || !elements) return;
-
-    const cardElement = elements.getElement(CardElement);
-    setProcessing(true);
-
-    const { error, paymentMethod } = await stripe.createPaymentMethod({
-      type: "card",
-      card: cardElement,
-    });
-
-    if (error) {
-      toast.error(error.message);
-      setProcessing(false);
-    } else {
-      onSuccess(paymentMethod.id);
-      setProcessing(false);
-    }
-  };
-
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className="mt-4 p-4 border rounded-lg bg-gray-50"
-    >
-      <CardElement className="p-3 bg-white border rounded" />
-      <button
-        type="submit"
-        disabled={processing}
-        className="w-full mt-4 bg-orange-600 text-white py-3 rounded-xl font-bold hover:bg-orange-700 disabled:bg-gray-400"
-      >
-        {processing ? "Processing..." : `Pay ₹${amount}`}
-      </button>
-    </form>
-  );
-}
-
 async function loadRazorpayScript() {
   return new Promise((resolve) => {
     if (window.Razorpay) {
@@ -118,6 +67,11 @@ async function handleRazorpayPayment({
   phone,
   onSuccess,
 }) {
+  if (!import.meta.env.VITE_RAZORPAY_KEY_ID) {
+    toast.error("Razorpay is not configured. Add VITE_RAZORPAY_KEY_ID to .env.");
+    return;
+  }
+
   const loaded = await loadRazorpayScript();
   if (!loaded) {
     toast.error("Unable to load Razorpay checkout. Please try again later.");
@@ -125,7 +79,7 @@ async function handleRazorpayPayment({
   }
 
   try {
-    const response = await fetch("http://localhost:5000/api/create-order", {
+    const response = await fetch(`${paymentServerUrl}/api/create-order`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ amount, receipt: orderId }),
@@ -142,14 +96,11 @@ async function handleRazorpayPayment({
       description: "Order Payment",
       order_id: data.id,
       handler: async function (razorpayResponse) {
-        const verifyRes = await fetch(
-          "http://localhost:5000/api/verify-payment",
-          {
+        const verifyRes = await fetch(`${paymentServerUrl}/api/verify-payment`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(razorpayResponse),
-          },
-        );
+          });
         const verifyData = await verifyRes.json();
         if (verifyRes.ok && verifyData.verified) {
           toast.success("Payment successful!");
@@ -369,12 +320,9 @@ export default function CheckOut() {
               </div>
 
               {state.paymentMethod === "online" ? (
-                <Elements stripe={stripePromise}>
-                  <StripePaymentForm
-                    amount={grandTotal}
-                    onSuccess={() => processOrder("Paid")}
-                  />
-                </Elements>
+                <p className="mt-4 rounded-xl bg-yellow-50 p-4 text-sm text-yellow-800">
+                  Please select Razorpay / UPI for secure online payment.
+                </p>
               ) : state.paymentMethod === "razorpay" ? (
                 <div className="mt-6 p-4 rounded-2xl border border-gray-200 bg-orange-50">
                   <p className="font-semibold text-gray-800 mb-3">

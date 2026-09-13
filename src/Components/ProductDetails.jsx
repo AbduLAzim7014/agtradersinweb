@@ -18,6 +18,7 @@ import { toast } from "react-toastify";
 
 // Data & Context
 import { getProductBySlug, getProducts } from "../services/productService";
+import { products as localProducts } from "./BlogData/BlogData";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 
@@ -53,14 +54,21 @@ export default function ProductDetails() {
     const loadData = async () => {
       setLoading(true);
       try {
-        const [single, list] = await Promise.all([
+        const [single, fetchedProducts] = await Promise.all([
           getProductBySlug(slug),
           getProducts(),
         ]);
 
-        if (single) {
-          setProduct(single);
-          setAllProducts(list || []);
+        const list =
+          fetchedProducts && fetchedProducts.length > 0
+            ? fetchedProducts
+            : localProducts;
+        const fallbackProduct = list.find((p) => p.slug === slug);
+        const resolvedProduct = single || fallbackProduct;
+
+        if (resolvedProduct) {
+          setProduct(resolvedProduct);
+          setAllProducts(list);
           setQuantity(1); // Reset quantity on new product
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
@@ -69,7 +77,16 @@ export default function ProductDetails() {
         }
       } catch (e) {
         console.error("Fetch Error:", e);
-        toast.error("Something went wrong!");
+        const fallbackProduct = localProducts.find((p) => p.slug === slug);
+        if (fallbackProduct) {
+          setProduct(fallbackProduct);
+          setAllProducts(localProducts);
+          setQuantity(1);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          toast.error("Something went wrong!");
+          navigate("/product");
+        }
       } finally {
         setLoading(false);
       }
@@ -124,7 +141,7 @@ export default function ProductDetails() {
       </nav>
 
       <div className="max-w-7xl mx-auto mt-6 px-4">
-        <div className="bg-white rounded-[2rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row gap-10 p-6 md:p-12 border border-gray-100">
+        <div className="bg-white rounded-4xl shadow-2xl overflow-hidden flex flex-col lg:flex-row gap-10 p-6 md:p-12 border border-gray-100">
           {/* LEFT: Image Area */}
           <div className="lg:w-1/2">
             <div className="sticky top-24">
@@ -135,7 +152,7 @@ export default function ProductDetails() {
               >
                 <img
                   src={getImageUrl(product.image)}
-                  className="w-full h-[350px] md:h-[500px] object-contain mx-auto mix-blend-multiply"
+                  className="w-full h-87.5 md:h-125 object-contain mx-auto mix-blend-multiply"
                   alt={product.name}
                 />
                 <button

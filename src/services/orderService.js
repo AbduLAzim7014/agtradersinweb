@@ -8,18 +8,19 @@ import {
   deleteDoc,
   query,
   where,
-  orderBy,
 } from "firebase/firestore";
 import { db } from "../pages/config/firebase";
 
 export const getOrders = async (userId) => {
-  const q = query(
-    collection(db, "orders"),
-    where("userId", "==", userId),
-    orderBy("date", "desc"),
-  );
+  const q = query(collection(db, "orders"), where("userId", "==", userId));
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  return querySnapshot.docs
+    .map((orderDoc) => ({ id: orderDoc.id, ...orderDoc.data() }))
+    .sort(
+      (first, second) =>
+        new Date(second.createdAt || second.date || 0) -
+        new Date(first.createdAt || first.date || 0),
+    );
 };
 
 export const addOrder = async (order) => {

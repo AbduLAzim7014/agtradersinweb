@@ -56,10 +56,15 @@ export default function Register() {
         navigate("/");
       }, 1500);
     } catch (error) {
-      toast.error(error.message);
+      const messages = {
+        "auth/email-already-in-use": "This email is already registered.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/weak-password": "Password must be at least 6 characters.",
+      };
+      toast.error(messages[error.code] || "Unable to create your account.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   // 3D Hover Effect
@@ -164,7 +169,7 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-pink-500 hover:to-orange-500 text-white py-2 rounded shadow-lg transition-all duration-300"
+            className="w-full bg-linear-to-r from-orange-500 to-pink-500 hover:from-pink-500 hover:to-orange-500 text-white py-2 rounded shadow-lg transition-all duration-300"
           >
             {loading ? "Creating..." : "Register"}
           </button>
