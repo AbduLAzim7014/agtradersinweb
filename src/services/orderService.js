@@ -23,6 +23,16 @@ export const getOrders = async (userId) => {
     );
 };
 
+export const getAllOrders = async () => {
+  const querySnapshot = await getDocs(collection(db, "orders"));
+  return querySnapshot.docs
+    .map((orderDoc) => ({ id: orderDoc.id, ...orderDoc.data() }))
+    .sort(
+      (first, second) =>
+        new Date(second.createdAt || 0) - new Date(first.createdAt || 0),
+    );
+};
+
 export const addOrder = async (order) => {
   return await addDoc(collection(db, "orders"), order);
 };

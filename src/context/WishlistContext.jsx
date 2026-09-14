@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 
 const WishlistContext = createContext();
 
+export const getWishlistItemId = (product) => product?.id ?? product?._id;
+
 export const WishlistProvider = ({ children }) => {
   const [items, setItems] = useState(() => {
     try {
@@ -17,13 +19,16 @@ export const WishlistProvider = ({ children }) => {
 
   const addToWishlist = (product) => {
     setItems((prev) => {
-      if (prev.find((item) => item.id === product.id)) return prev;
+      const productId = getWishlistItemId(product);
+      if (prev.find((item) => getWishlistItemId(item) === productId)) return prev;
       return [...prev, product];
     });
   };
 
   const removeFromWishlist = (id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    setItems((prev) =>
+      prev.filter((item) => getWishlistItemId(item) !== id),
+    );
   };
 
   const clearWishlist = () => {
@@ -31,7 +36,7 @@ export const WishlistProvider = ({ children }) => {
   };
 
   const isInWishlist = (id) => {
-    return items.some((item) => item.id === id);
+    return items.some((item) => getWishlistItemId(item) === id);
   };
 
   return (

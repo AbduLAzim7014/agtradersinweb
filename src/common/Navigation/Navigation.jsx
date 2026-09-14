@@ -20,7 +20,7 @@ export default function Navigation() {
           transition={{ duration: 0.8, delay: 0.2 }}
         >
           <FaTruckMoving />
-          <span className="tracking-wide">
+          <span className="hidden sm:inline tracking-wide">
             All India Fast Delivery | Premium Wooden Craft
           </span>
         </motion.div>
@@ -37,18 +37,23 @@ export default function Navigation() {
             whileHover={{ scale: 1.1, color: "#FFD700" }}
             transition={{ type: "spring", stiffness: 300 }}
           >
-            <FaPhoneAlt />
-            <span>+91 9462568415</span>
+            <a href="tel:+919462568415" className="flex items-center gap-2">
+              <FaPhoneAlt />
+              <span className="hidden sm:inline">+91 9462568415</span>
+            </a>
           </motion.div>
 
-          <motion.div
+          <motion.a
+            href="https://wa.me/919462568415"
+            target="_blank"
+            rel="noreferrer"
             className="flex items-center gap-2 cursor-pointer"
             whileHover={{ scale: 1.1, color: "#25D366" }}
             transition={{ type: "spring", stiffness: 300 }}
           >
             <FaWhatsapp />
-            <span>WhatsApp Support</span>
-          </motion.div>
+            <span className="hidden sm:inline">WhatsApp Support</span>
+          </motion.a>
         </motion.div>
       </div>  
     </motion.nav>

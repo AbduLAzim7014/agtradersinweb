@@ -9,7 +9,10 @@ import {
   FaBoxOpen,
 } from "react-icons/fa";
 import { toast } from "react-toastify";
-import { useWishlist } from "../context/WishlistContext";
+import {
+  getWishlistItemId,
+  useWishlist,
+} from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 
 export default function Wishlist() {
@@ -36,7 +39,7 @@ export default function Wishlist() {
       return;
     }
     addToCart(item, 1);
-    removeFromWishlist(item.id);
+    removeFromWishlist(getWishlistItemId(item));
     toast.success(`${item.name} cart mein add ho gaya!`);
   };
 
@@ -100,14 +103,14 @@ export default function Wishlist() {
             <AnimatePresence>
               {items.map((item) => (
                 <motion.div
-                  key={item.id}
+                  key={getWishlistItemId(item)}
                   layout
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  className="bg-white p-5 rounded-[2rem] shadow-sm border border-gray-100 flex flex-col sm:flex-row items-center gap-6 group hover:shadow-md transition-all"
+                  className="bg-white p-5 rounded-4xl shadow-sm border border-gray-100 flex flex-col sm:flex-row items-center gap-6 group hover:shadow-md transition-all"
                 >
-                  <div className="w-full sm:w-32 h-32 bg-gray-50 rounded-2xl overflow-hidden flex-shrink-0 border border-gray-50">
+                  <div className="w-full sm:w-32 h-32 bg-gray-50 rounded-2xl overflow-hidden shrink-0 border border-gray-50">
                     <img
                       src={item?.image || item?.img}
                       alt={item?.name}
@@ -148,7 +151,9 @@ export default function Wishlist() {
                       <FaShoppingCart />
                     </button>
                     <button
-                      onClick={() => removeFromWishlist(item.id)}
+                      onClick={() =>
+                        removeFromWishlist(getWishlistItemId(item))
+                      }
                       className="flex-1 sm:w-12 h-12 flex items-center justify-center bg-red-50 text-red-500 rounded-xl hover:bg-red-500 hover:text-white transition-all"
                       title="Remove"
                     >

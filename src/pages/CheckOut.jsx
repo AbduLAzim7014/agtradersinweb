@@ -104,10 +104,13 @@ async function handleRazorpayPayment({
         const verifyData = await verifyRes.json();
         if (verifyRes.ok && verifyData.verified) {
           toast.success("Payment successful!");
-          onSuccess();
+          await onSuccess(razorpayResponse);
           return;
         }
         toast.error("Payment verification failed.");
+      },
+      modal: {
+        ondismiss: () => toast.info("Payment cancelled."),
       },
       prefill: {
         name: name || "",
@@ -149,9 +152,12 @@ export default function CheckOut() {
     toast.success("Address added successfully");
   };
 
-  const processOrder = async (paymentStatus) => {
+  const processOrder = async (paymentStatus, paymentDetails = null) => {
     if (!state.selectedAddress) return toast.error("Select an address first");
     if (!auth.currentUser) return toast.error("Please login to continue");
+    if (cart.length === 0) return toast.error("Your cart is empty");
+
+    dispatch({ type: "SET_LOADING", value: true });
 
     const order = {
       orderId: "ORD-" + Math.random().toString(36).substr(2, 9).toUpperCase(),
@@ -160,6 +166,13 @@ export default function CheckOut() {
       shippingAddress: state.selectedAddress,
       paymentMethod: state.paymentMethod,
       paymentStatus,
+      paymentDetails: paymentDetails
+        ? {
+            orderId: paymentDetails.razorpay_order_id,
+            paymentId: paymentDetails.razorpay_payment_id,
+          }
+        : null,
+      deliveryStatus: "Pending",
       userId: auth.currentUser.uid,
       createdAt: new Date().toISOString(),
       status: paymentStatus === "Paid" ? "Processing" : "Pending",
@@ -181,6 +194,8 @@ export default function CheckOut() {
       navigate("/orders");
     } catch (err) {
       toast.error("Failed to place order. Please try again.");
+    } finally {
+      dispatch({ type: "SET_LOADING", value: false });
     }
   };
 
@@ -296,18 +311,6 @@ export default function CheckOut() {
 
                 <button
                   onClick={() =>
-                    dispatch({ type: "SET_PAYMENT", method: "online" })
-                  }
-                  className={`w-full p-4 border-2 rounded-xl text-left flex items-center justify-between transition-colors ${state.paymentMethod === "online" ? "border-orange-500 bg-orange-50" : "border-gray-100"}`}
-                >
-                  <span className="font-bold">Stripe / Card</span>
-                  {state.paymentMethod === "online" && (
-                    <div className="w-4 h-4 bg-orange-500 rounded-full border-2 border-white" />
-                  )}
-                </button>
-
-                <button
-                  onClick={() =>
                     dispatch({ type: "SET_PAYMENT", method: "razorpay" })
                   }
                   className={`w-full p-4 border-2 rounded-xl text-left flex items-center justify-between transition-colors ${state.paymentMethod === "razorpay" ? "border-orange-500 bg-orange-50" : "border-gray-100"}`}
@@ -319,17 +322,14 @@ export default function CheckOut() {
                 </button>
               </div>
 
-              {state.paymentMethod === "online" ? (
-                <p className="mt-4 rounded-xl bg-yellow-50 p-4 text-sm text-yellow-800">
-                  Please select Razorpay / UPI for secure online payment.
-                </p>
-              ) : state.paymentMethod === "razorpay" ? (
+              {state.paymentMethod === "razorpay" ? (
                 <div className="mt-6 p-4 rounded-2xl border border-gray-200 bg-orange-50">
                   <p className="font-semibold text-gray-800 mb-3">
                     Pay using Razorpay. After payment success, your order will
                     be placed automatically.
                   </p>
                   <button
+                    disabled={state.loading}
                     onClick={async () => {
                       const orderId =
                         "ORD-" +
@@ -340,20 +340,24 @@ export default function CheckOut() {
                         name: state.formData.name,
                         email: state.formData.email,
                         phone: state.formData.phone,
-                        onSuccess: () => processOrder("Paid"),
+                        onSuccess: (paymentDetails) =>
+                          processOrder("Paid", paymentDetails),
                       });
                     }}
                     className="w-full bg-orange-600 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-orange-700 transition-all disabled:bg-gray-400"
                   >
-                    Pay ₹{grandTotal} with Razorpay
+                    {state.loading
+                      ? "Processing payment..."
+                      : `Pay ₹${grandTotal} with Razorpay`}
                   </button>
                 </div>
               ) : (
                 <button
+                  disabled={state.loading}
                   onClick={() => processOrder("Pending")}
-                  className="w-full mt-6 bg-orange-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-orange-100 hover:bg-orange-700 active:scale-[0.98] transition-all"
+                  className="w-full mt-6 bg-orange-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-orange-100 hover:bg-orange-700 active:scale-[0.98] transition-all disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
-                  Place Order (COD)
+                  {state.loading ? "Placing order..." : "Place Order (COD)"}
                 </button>
               )}
             </section>

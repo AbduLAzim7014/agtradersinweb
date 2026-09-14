@@ -15,12 +15,43 @@ import { auth } from "../pages/config/firebase";
 import { getProducts } from "../services/productService";
 import { ToastContainer } from "react-toastify";
 import { onAuthStateChanged, signOut } from "firebase/auth";
+import chaklaImage from "../assets/Images/yellow.png";
+import belanImage from "../assets/Images/Specialbelan.png";
+import mataniImage from "../assets/Images/goolgotani.png";
+import agTradersLogo from "../assets/Images/ChatGPT Image Feb 14, 2026, 03_21_52 AM.png";
 
 const menuItems = [
   { name: "Home", path: "/" },
   { name: "Products", path: "/product" },
   { name: "Service", path: "/service" },
   { name: "Contact", path: "/contact" },
+];
+
+const categoryItems = [
+  {
+    name: "All Products",
+    path: "/product",
+    image: chaklaImage,
+    description: "Browse the complete wooden kitchen collection",
+  },
+  {
+    name: "Chakla",
+    path: "/product/category/chakla",
+    image: chaklaImage,
+    description: "Smooth, stable wooden rolling boards",
+  },
+  {
+    name: "Belan",
+    path: "/product/category/belan",
+    image: belanImage,
+    description: "Hand-finished rolling pins for every kitchen",
+  },
+  {
+    name: "Matani",
+    path: "/product/category/matani",
+    image: mataniImage,
+    description: "Traditional wooden churners and tools",
+  },
 ];
 
 export default function Header() {
@@ -47,44 +78,6 @@ export default function Header() {
   useEffect(() => {
     return onAuthStateChanged(auth, (currentUser) => setUser(currentUser));
   }, []);
-  const categoryItems = [
-    {
-      name: "Chakla",
-      path: "/product/category/chakla",
-      image:
-        "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400",
-    },
-    {
-      name: "Belan",
-      path: "/product/category/belan",
-      image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=400",
-    },
-    {
-      name: "Marble",
-      path: "/product/category/marble",
-      image:
-        "https://images.unsplash.com/photo-1517705008128-361805f42e86?w=400",
-    },
-    {
-      name: "Kitchen Tools",
-      path: "/product/category/tools",
-      image:
-        "https://images.unsplash.com/photo-1585515656973-94f1d0f4d0c8?w=400",
-    },
-    {
-      name: "Stone Products",
-      path: "/product/category/stone",
-      image:
-        "https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=400",
-    },
-    {
-      name: "Premium Collection",
-      path: "/product/category/premium",
-      image:
-        "https://images.unsplash.com/photo-1600566753151-384129cf4e3e?w=400",
-    },
-  ];
-
   // 2. Scroll Listener
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -119,6 +112,18 @@ export default function Header() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    setIsMobileOpen(false);
+    setIsMobileProductsOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = isMobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMobileOpen]);
 
   // 5. Optimized Search Filtering
   const filteredProducts = useMemo(() => {
@@ -160,13 +165,20 @@ export default function Header() {
             : "bg-white py-4"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto flex min-w-0 items-center justify-between gap-1 px-2 sm:gap-2 sm:px-4">
           {/* BRAND LOGO */}
-          <Link to="/" className="flex flex-col group">
-            <h1 className="text-2xl font-black text-orange-600 tracking-tighter italic leading-none group-hover:scale-105 transition-transform">
-              AG TRADERS
-            </h1>
-            <span className="text-[9px] uppercase font-bold tracking-[0.2em] text-gray-400">
+          <Link to="/" className="flex shrink-0 flex-col group">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <img
+                src={agTradersLogo}
+                alt="AG Traders logo"
+                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover"
+              />
+              <h1 className="hidden sm:block text-xl lg:text-2xl font-black text-orange-600 tracking-tighter italic leading-none group-hover:scale-105 transition-transform">
+                AG TRADERS
+              </h1>
+            </div>
+            <span className="hidden sm:block text-[9px] uppercase font-bold tracking-[0.2em] text-gray-400">
               Kitchen Excellence
             </span>
           </Link>
@@ -190,7 +202,7 @@ export default function Header() {
                 </Link>
                 {item.name === "Products" && (
                   <div className="absolute left-1/2 -translate-x-1/2 top-full pt-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
-                    <div className="w-237.5 bg-white rounded-3xl shadow-2xl border overflow-hidden">
+                    <div className="w-[min(950px,calc(100vw-2rem))] max-h-[calc(100vh-7rem)] overflow-y-auto bg-white rounded-3xl shadow-2xl border overflow-hidden">
                       <div className="bg-linear-to-r from-orange-500 to-orange-600 p-6">
                         <h2 className="text-2xl font-black text-white">
                           Explore Categories
@@ -201,7 +213,7 @@ export default function Header() {
                       </div>
 
                       <div className="p-6">
-                        <div className="grid grid-cols-3 gap-6">
+                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
                           {categoryItems.map((cat) => (
                             <Link
                               key={cat.name}
@@ -222,7 +234,7 @@ export default function Header() {
                                 </h3>
 
                                 <p className="text-sm text-gray-500 mt-1">
-                                  Premium Quality Products
+                                  {cat.description}
                                 </p>
 
                                 <div className="mt-3 text-orange-600 font-bold text-sm">
@@ -241,7 +253,7 @@ export default function Header() {
           </nav>
 
           {/* ACTIONS */}
-          <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 md:gap-4">
             {/* Search Box */}
             <div className="hidden md:block relative" ref={searchRef}>
               <div className="relative flex items-center group">
@@ -311,6 +323,7 @@ export default function Header() {
             {/* ICONS */}
             <div className="flex items-center gap-1">
               <HeaderIcon
+                label="Open wishlist"
                 to="/wishlist"
                 count={wishlistCount}
                 icon={
@@ -322,6 +335,7 @@ export default function Header() {
                 }
               />
               <HeaderIcon
+                label="Open cart"
                 to="/cart"
                 count={totalItems}
                 icon={<FaShoppingCart />}
@@ -347,7 +361,7 @@ export default function Header() {
               ) : (
                 <Link
                   to="/login"
-                  className="bg-[#0f172a] text-white px-5 py-2.5 rounded-full text-xs font-black hover:bg-orange-600 transition-all flex items-center gap-2"
+                  className="bg-[#0f172a] text-white px-3 sm:px-5 py-2.5 rounded-full text-xs font-black hover:bg-orange-600 transition-all flex items-center gap-2"
                 >
                   <RiLoginBoxLine size={16} />{" "}
                   <span className="hidden sm:inline tracking-widest">
@@ -395,7 +409,8 @@ export default function Header() {
 
             {/* Mobile Toggle */}
             <button
-              className="lg:hidden p-2 text-2xl text-gray-700"
+              aria-label={isMobileOpen ? "Close menu" : "Open menu"}
+              className="lg:hidden shrink-0 rounded-xl p-2 text-2xl text-gray-700 hover:bg-orange-50"
               onClick={() => setIsMobileOpen(!isMobileOpen)}
             >
               {isMobileOpen ? <RiCloseLine /> : <RiMenuFill />}
@@ -411,7 +426,7 @@ export default function Header() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25 }}
-              className="fixed inset-0 bg-white z-150 p-6 lg:hidden flex flex-col"
+              className="fixed inset-0 z-150 flex min-h-dvh flex-col overflow-y-auto bg-white p-5 sm:p-6 lg:hidden"
             >
               <div className="flex justify-between items-center mb-8">
                 <span className="font-black text-orange-600 italic tracking-tighter text-xl">
@@ -423,6 +438,42 @@ export default function Header() {
                 >
                   <RiCloseLine size={24} />
                 </button>
+              </div>
+              <div className="relative mb-8">
+                <GoSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  onFocus={() => setIsSearchOpen(true)}
+                  onKeyDown={handleSearchSubmit}
+                  placeholder="Find your tool..."
+                  className="w-full rounded-2xl bg-gray-100 py-3 pl-11 pr-4 outline-none focus:ring-2 focus:ring-orange-500"
+                />
+                {isSearchOpen && searchQuery.length >= 2 && (
+                  <div className="mt-2 rounded-2xl border bg-white p-2 shadow-lg">
+                    {filteredProducts.length > 0 ? (
+                      filteredProducts.map((product) => (
+                        <button
+                          key={product.id}
+                          onClick={() => {
+                            navigate(`/product/${product.slug}`);
+                            setSearchQuery("");
+                            setIsSearchOpen(false);
+                            setIsMobileOpen(false);
+                          }}
+                          className="w-full rounded-xl p-3 text-left text-sm font-bold hover:bg-orange-50"
+                        >
+                          {product.name}
+                        </button>
+                      ))
+                    ) : (
+                      <p className="p-3 text-sm text-gray-400">
+                        Product nahi mila...
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="flex flex-col gap-6">
                 {menuItems.map((item) => (
@@ -464,6 +515,7 @@ export default function Header() {
                     ) : (
                       <Link
                         to={item.path}
+                        onClick={() => setIsMobileOpen(false)}
                         className="text-3xl font-black text-gray-900"
                       >
                         {item.name}
@@ -480,10 +532,11 @@ export default function Header() {
   );
 }
 
-const HeaderIcon = ({ to, icon, count }) => (
+const HeaderIcon = ({ to, icon, count, label }) => (
   <Link
     to={to}
-    className="p-3 relative hover:bg-orange-50 rounded-2xl transition-all group"
+    aria-label={label}
+    className="p-2 sm:p-3 relative hover:bg-orange-50 rounded-2xl transition-all group"
   >
     <span className="text-xl text-gray-700 group-hover:text-orange-600">
       {icon}

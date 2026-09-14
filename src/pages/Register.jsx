@@ -60,6 +60,10 @@ export default function Register() {
         "auth/email-already-in-use": "This email is already registered.",
         "auth/invalid-email": "Please enter a valid email address.",
         "auth/weak-password": "Password must be at least 6 characters.",
+        "auth/operation-not-allowed":
+          "Email registration is disabled in Firebase. Enable Email/Password sign-in in Firebase Console.",
+        "auth/network-request-failed":
+          "Network error. Check your internet connection.",
       };
       toast.error(messages[error.code] || "Unable to create your account.");
     } finally {

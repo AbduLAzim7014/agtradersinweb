@@ -11,6 +11,9 @@ import goolbelan from "../../assets/Images/goolbelan.png";
 import akandCakala from "../../assets/Images/akandCakala.png";
 import goolgotani from "../../assets/Images/goolgotani.png";
 import babolgool from "../../assets/Images/babolgool.png";
+import premiumBrownBelan from "../../assets/Images/file.png";
+import yellowHandles from "../../assets/Images/WhatsApp Image 2026-02-15 at 4.46.04 AM.jpeg";
+import brownBelan from "../../assets/Images/belanBrown.png";
 
 export const CATEGORIES = ["All", "Chakla", "Belan", "Matani"];
 
@@ -27,6 +30,9 @@ const imageMap = {
   "akandCakala.png": akandCakala,
   "goolgotani.png": goolgotani,
   "babolgool.png": babolgool,
+  "file.png": premiumBrownBelan,
+  "yellow-handles.jpeg": yellowHandles,
+  "belanBrown.png": brownBelan,
 };
 
 const getImageUrl = (filename) => imageMap[filename] || yellow;
@@ -109,7 +115,7 @@ export const products = [
     name: "Special Double-Polish Belan",
     slug: "special-double-polish-belan",
     category: "Belan",
-    price: 65,
+    price: 25,
     oldPrice: 85,
     discount: 23,
     stock: 55,
@@ -120,7 +126,7 @@ export const products = [
     description:
       "Extra smooth double-polished belan. Reduces dough sticking and provides a professional rolling feel.",
     features: ["Zero Stick", "High Gloss", "Ergonomic Handles"],
-    image: getImageUrl("Specialbelan.png"),
+    image: getImageUrl("file.png"),
   },
   {
     id: 6,
@@ -142,8 +148,8 @@ export const products = [
   },
   {
     id: 7,
-    name: "King Size 14-Inch Polish Belan",
-    slug: "king-size-belan",
+    name: "Babool 14-Inch Belan",
+    slug: "babool-14-inch-belan",
     category: "Belan",
     price: 22,
     oldPrice: 40,
@@ -152,11 +158,11 @@ export const products = [
     rating: 4.7,
     reviews: 75,
     brand: "AG Traders",
-    material: "Hardwood",
+    material: "Babool Wood",
     description:
       "Extra-long 14-inch belan for professional chefs and large family meals. Ideal for big parathas.",
     features: ["Extra Length", "Pro-Chef Series", "Balanced Weight"],
-    image: getImageUrl("14inchbelan.png"),
+    image: getImageUrl("belanBrown.png"),
   },
   {
     id: 8,
@@ -247,6 +253,23 @@ export const products = [
       "Premium grade Babool Gool belan with protective polish. Combines beauty with long-term durability.",
     features: ["Premium Polish", "Dense Wood", "Water Resistant"],
     image: getImageUrl("babolgool.png"),
+  },
+  {
+    id: 13,
+    name: "5 Inch Yellow Wooden Handle",
+    slug: "5-inch-yellow-wooden-handle",
+    category: "Belan",
+    price: 6,
+    oldPrice: 8,
+    stock: 500,
+    rating: 4.5,
+    reviews: 0,
+    brand: "AG Traders",
+    material: "Polished Wood",
+    description:
+      "Compact 5-inch yellow polished wooden handle for small kitchen tools and custom wooden products.",
+    features: ["5 inch size", "Polished finish", "Lightweight", "Daily use"],
+    image: getImageUrl("yellow-handles.jpeg"),
   },
 ];
 

@@ -13,6 +13,10 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
+app.get("/health", (_req, res) => {
+  res.json({ ok: true, razorpayConfigured: Boolean(razorpay) });
+});
+
 const razorpayKeyId = process.env.RAZORPAY_KEY_ID;
 const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
 const razorpay =
@@ -29,13 +33,13 @@ app.post("/api/create-order", async (req, res) => {
     });
   }
 
-  if (!amount || amount <= 0) {
+  if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
     return res.status(400).json({ error: "Invalid amount" });
   }
 
   try {
     const order = await razorpay.orders.create({
-      amount: Math.round(amount * 100),
+      amount: Math.round(Number(amount) * 100),
       currency: "INR",
       receipt: receipt || `rcpt_${Date.now()}`,
       payment_capture: 1,
@@ -64,7 +68,13 @@ app.post("/api/verify-payment", (req, res) => {
     .update(body.toString())
     .digest("hex");
 
-  if (expectedSignature === razorpay_signature) {
+  const expectedBuffer = Buffer.from(expectedSignature);
+  const receivedBuffer = Buffer.from(razorpay_signature);
+  const signaturesMatch =
+    expectedBuffer.length === receivedBuffer.length &&
+    crypto.timingSafeEqual(expectedBuffer, receivedBuffer);
+
+  if (signaturesMatch) {
     return res.json({ verified: true });
   }
 

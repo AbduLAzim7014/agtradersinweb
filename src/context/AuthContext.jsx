@@ -1,4 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import { auth } from "../pages/config/firebase";
 
 const AuthContext = createContext();
 
@@ -6,26 +12,13 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("ag_user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
+    return onAuthStateChanged(auth, setUser);
   }, []);
 
-  const login = (email, password) => {
-    if (email === "admin@agtraders.com" && password === "123456") {
-      const userData = { name: "AG Customer", email };
-      localStorage.setItem("ag_user", JSON.stringify(userData));
-      setUser(userData);
-      return true;
-    }
-    return false;
-  };
+  const login = (email, password) =>
+    signInWithEmailAndPassword(auth, email, password);
 
-  const logout = () => {
-    localStorage.removeItem("ag_user");
-    setUser(null);
-  };
+  const logout = () => signOut(auth);
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>

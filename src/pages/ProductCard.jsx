@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaHeart, FaRegHeart, FaStar } from "react-icons/fa";
 import { useState, useMemo } from "react";
 import { useCart } from "../context/CartContext";
-import { useWishlist } from "../context/WishlistContext";
+import { getWishlistItemId, useWishlist } from "../context/WishlistContext";
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -29,8 +29,9 @@ export default function ProductCard({ product }) {
   const handleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation(); // Card ke product page link ko trigger hone se rokta hai
-    isInWishlist(product.id)
-      ? removeFromWishlist(product.id)
+    const productId = getWishlistItemId(product);
+    isInWishlist(productId)
+      ? removeFromWishlist(productId)
       : addToWishlist(product);
   };
 
@@ -66,7 +67,7 @@ export default function ProductCard({ product }) {
 
       {/* Image Area with Overlay Link */}
       <div className="relative h-56 overflow-hidden bg-gray-50">
-        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white/80 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-white/80 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none" />
         <Link to={`/product/${product.slug}`} className="block h-full w-full">
           <img
             src={product.image || fallbackImage}
@@ -108,7 +109,7 @@ export default function ProductCard({ product }) {
           onClick={handleWishlist}
           className="absolute bottom-3 left-3 w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow hover:bg-white transition-all z-20 active:scale-90"
         >
-          {isInWishlist(product.id) ? (
+          {isInWishlist(getWishlistItemId(product)) ? (
             <FaHeart className="text-red-500" />
           ) : (
             <FaRegHeart className="text-gray-400" />

@@ -15,22 +15,34 @@ export default function Login() {
 
   const handleLogin = async (event) => {
     event.preventDefault();
-    if (!email.trim() || !password) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail || !password) {
       toast.error("Email and password are required.");
       return;
     }
 
     setLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      await signInWithEmailAndPassword(auth, normalizedEmail, password);
       toast.success("Welcome back to AG Traders!");
       navigate("/");
     } catch (error) {
-      toast.error(
-        error.code === "auth/invalid-credential"
-          ? "Invalid email or password."
-          : error.message,
-      );
+      const messages = {
+        "auth/invalid-credential": "Invalid email or password.",
+        "auth/invalid-login-credentials": "Invalid email or password.",
+        "auth/user-not-found": "No account exists for this email.",
+        "auth/wrong-password": "Invalid email or password.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/user-disabled": "This account has been disabled.",
+        "auth/too-many-requests":
+          "Too many attempts. Please wait and try again.",
+        "auth/network-request-failed":
+          "Network error. Check your internet connection.",
+        "auth/operation-not-allowed":
+          "Email login is disabled in Firebase. Enable Email/Password sign-in in Firebase Console.",
+      };
+      toast.error(messages[error.code] || "Unable to sign in. Please try again.");
     } finally {
       setLoading(false);
     }

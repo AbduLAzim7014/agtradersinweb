@@ -20,7 +20,10 @@ import { toast } from "react-toastify";
 import { getProductBySlug, getProducts } from "../services/productService";
 import { products as localProducts } from "./BlogData/BlogData";
 import { useCart } from "../context/CartContext";
-import { useWishlist } from "../context/WishlistContext";
+import {
+  getWishlistItemId,
+  useWishlist,
+} from "../context/WishlistContext";
 
 // Assets Import
 import yellow from "../assets/Images/yellow.png";
@@ -28,12 +31,14 @@ import goolgotani from "../assets/Images/goolgotani.png";
 import belan from "../assets/Images/belan.png";
 import neems from "../assets/Images/neems.png";
 import ProductCard from "../pages/ProductCard";
+import premiumBrownBelan from "../assets/Images/file.png";
 
 const imageMap = {
   "yellow.png": yellow,
   "goolgotani.png": goolgotani,
   "belan.png": belan,
   "neems.png": neems,
+  "file.png": premiumBrownBelan,
 };
 
 // Helper to get correct image path
@@ -157,13 +162,13 @@ export default function ProductDetails() {
                 />
                 <button
                   onClick={() =>
-                    isInWishlist(product.id)
-                      ? removeFromWishlist(product.id)
+                    isInWishlist(getWishlistItemId(product))
+                      ? removeFromWishlist(getWishlistItemId(product))
                       : addToWishlist(product)
                   }
                   className="absolute top-6 right-6 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center transition-all active:scale-90"
                 >
-                  {isInWishlist(product.id) ? (
+                  {isInWishlist(getWishlistItemId(product)) ? (
                     <FaHeart className="text-red-500 text-xl" />
                   ) : (
                     <FaRegHeart className="text-gray-300 text-xl" />
@@ -181,7 +186,13 @@ export default function ProductDetails() {
                 >
                   <FaShoppingCart /> Add to Cart
                 </button>
-                <button className="flex-1 bg-orange-600 text-white py-4 rounded-xl font-black uppercase shadow-xl hover:bg-orange-700 transition-all flex items-center justify-center gap-2">
+                <button
+                  onClick={() => {
+                    addToCart(product, quantity);
+                    navigate("/checkout");
+                  }}
+                  className="flex-1 bg-orange-600 text-white py-4 rounded-xl font-black uppercase shadow-xl hover:bg-orange-700 transition-all flex items-center justify-center gap-2"
+                >
                   <FaBolt /> Buy Now
                 </button>
               </div>
@@ -246,7 +257,10 @@ export default function ProductDetails() {
                   {quantity}
                 </span>
                 <button
-                  onClick={() => setQuantity((q) => q + 1)}
+                  onClick={() =>
+                    setQuantity((q) => Math.min(Number(product.stock) || q + 1, q + 1))
+                  }
+                  disabled={product.stock > 0 && quantity >= product.stock}
                   className="p-3 hover:bg-orange-50 text-orange-600 border-l"
                 >
                   <FaPlus size={12} />

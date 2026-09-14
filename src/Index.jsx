@@ -21,6 +21,7 @@ import { auth } from "./pages/config/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import EmailOtpLogin from "./pages/EmailOtpLogin";
 import ProductDetails from "./Components/ProductDetails";
+import Admin from "./pages/Admin";
 
 export default function Index() {
   const [user, setUser] = useState(null);
@@ -71,6 +72,10 @@ export default function Index() {
       <Route
         path="/register"
         element={!user ? <Register /> : <Navigate to="/" />}
+      />
+      <Route
+        path="/admin"
+        element={user ? <Admin /> : <Navigate to="/login" />}
       />
 
       {/* Main Layout */}

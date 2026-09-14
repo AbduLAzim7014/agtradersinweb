@@ -19,6 +19,7 @@ import Testimonials from "./Testimonials";
 import belan from "../assets/Images/belan.png";
 import babolBelan from "../assets/Images/babolgool.png";
 import marbleChakla from "../assets/Images/sarmika.png";
+import collectionImage from "../assets/Images/Gemini_Generated_Image_nndekrnndekrnnde.png";
 
 // Animation Variants
 const fadeInUp = {
@@ -54,6 +55,10 @@ export default function Home() {
       title: "Marble Chakla Set",
       img: marbleChakla,
     },
+    {
+      title: "Complete Wooden Kitchen Collection",
+      img: collectionImage,
+    },
   ];
 
   const categories = [
@@ -78,7 +83,10 @@ export default function Home() {
   return (
     <div className="bg-white min-h-screen font-sans overflow-x-hidden text-gray-900">
       {/* HERO SECTION */}
-      <section className="relative min-h-[650px] overflow-hidden">
+      <section className="home-hero relative min-h-162.5 overflow-hidden">
+        <div className="home-hero-grid absolute inset-0" aria-hidden="true" />
+        <div className="home-orbit home-orbit-one" aria-hidden="true" />
+        <div className="home-orbit home-orbit-two" aria-hidden="true" />
         <AnimatePresence mode="wait">
           <motion.div
             key={current}
@@ -86,7 +94,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.8 }}
-            className="absolute inset-0 bg-gradient-to-br from-white via-orange-50 to-yellow-50"
+            className="absolute inset-0 bg-linear-to-br from-white via-orange-50 to-yellow-50"
           >
             <div className="container mx-auto px-6 h-full flex flex-col md:flex-row items-center justify-between pt-24 pb-20">
               {/* LEFT CONTENT */}
@@ -131,13 +139,22 @@ export default function Home() {
                 initial={{ scale: 0.8, opacity: 0, rotate: -10 }}
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 transition={{ delay: 0.4, type: "spring" }}
-                className="md:w-1/2 flex justify-center mt-10 md:mt-0"
+                className="md:w-1/2 flex justify-center mt-10 md:mt-0 relative"
               >
-                <img
-                  src={slides[current].img}
-                  alt={slides[current].title}
-                  className="w-full max-w-[280px] md:max-w-[520px] object-contain drop-shadow-[0_20px_40px_rgba(255,140,0,0.35)] hover:scale-105 transition-transform duration-500"
-                />
+                <div className="home-product-glow absolute inset-10 rounded-full" aria-hidden="true" />
+                <div className="home-hero-product-frame relative z-10 w-full max-w-140 overflow-hidden rounded-4xl border border-white/70 p-3 shadow-2xl">
+                  <div className="flex h-64 items-center justify-center overflow-hidden rounded-3xl bg-[#38251e] p-3 sm:h-80 md:h-112">
+                    <img
+                      src={slides[current].img}
+                      alt={slides[current].title}
+                      className="home-product-float h-full w-full object-contain object-center transition-transform duration-500 hover:scale-105"
+                    />
+                  </div>
+                  <div className="absolute bottom-7 left-7 rounded-xl border border-white/70 bg-white/85 px-4 py-3 shadow-xl backdrop-blur-md">
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-orange-600">AG signature</p>
+                    <p className="mt-1 text-sm font-bold text-gray-900">Crafted to last</p>
+                  </div>
+                </div>
               </motion.div>
             </div>
           </motion.div>
@@ -157,6 +174,17 @@ export default function Home() {
         >
           <FaChevronRight size={20} />
         </button>
+
+        <div className="absolute bottom-8 left-1/2 z-30 flex -translate-x-1/2 gap-2">
+          {slides.map((slide, index) => (
+            <button
+              key={slide.title}
+              onClick={() => setCurrent(index)}
+              aria-label={`Show ${slide.title}`}
+              className={`h-2 rounded-full transition-all ${current === index ? "w-8 bg-orange-600" : "w-2 bg-orange-300"}`}
+            />
+          ))}
+        </div>
       </section>
 
       {/* CATEGORY SECTION */}
@@ -173,7 +201,7 @@ export default function Home() {
               key={i}
               variants={fadeInUp}
               whileHover={{ y: -10 }}
-              className="bg-white/90 backdrop-blur-lg p-6 shadow-lg hover:shadow-2xl rounded-3xl flex flex-col h-80 border border-orange-100 transition-all duration-300"
+              className="home-category-card bg-white/90 backdrop-blur-lg p-6 shadow-lg hover:shadow-2xl rounded-3xl flex flex-col h-80 border border-orange-100 transition-all duration-300"
             >
               <div className="flex justify-between items-start mb-3">
                 <h3 className="text-xl font-black text-gray-800 uppercase">
@@ -185,7 +213,7 @@ export default function Home() {
                 </span>
               </div>
 
-              <div className="flex-grow flex items-center justify-center overflow-hidden">
+              <div className="grow flex items-center justify-center overflow-hidden">
                 <img
                   src={cat.img}
                   alt={cat.name}
@@ -265,10 +293,96 @@ export default function Home() {
               </div>
             </div>
 
-            <button className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-full font-bold shadow-lg transition-all">
+            <Link to="/service" className="inline-flex bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-full font-bold shadow-lg transition-all">
               Read Full Story
-            </button>
+            </Link>
           </motion.div>
+        </div>
+      </section>
+
+      {/* CRAFT PROCESS */}
+      <section className="relative overflow-hidden bg-[#241712] px-6 py-24 text-white md:py-32">
+        <div className="absolute -right-24 top-12 h-72 w-72 rounded-full border border-orange-300/20" aria-hidden="true" />
+        <div className="absolute -right-12 top-24 h-48 w-48 rounded-full border border-orange-300/20" aria-hidden="true" />
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+            >
+              <span className="text-xs font-black uppercase tracking-[0.25em] text-orange-300">
+                The AG process
+              </span>
+              <h2 className="mt-4 text-4xl font-black leading-tight md:text-6xl">
+                Made slowly.
+                <br /> Made to stay.
+              </h2>
+              <p className="mt-6 max-w-md text-base leading-relaxed text-orange-100/70">
+                Every kitchen tool begins as a carefully selected piece of wood,
+                shaped by skilled hands and finished for everyday Indian cooking.
+              </p>
+              <div className="mt-8 flex items-center gap-4 rounded-3xl border border-orange-100/15 bg-white/5 p-3 backdrop-blur-sm sm:max-w-md">
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-orange-100/10">
+                  <img
+                    src={belan}
+                    alt="Handcrafted wooden belan"
+                    className="h-full w-full object-contain p-2"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-black text-orange-200">A tool with a story</p>
+                  <p className="mt-1 text-xs leading-relaxed text-orange-100/60">
+                    Natural grain, smooth touch and a finish that feels better every day.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/service"
+                className="mt-8 inline-flex rounded-full bg-orange-500 px-7 py-3 text-sm font-black text-white transition hover:bg-orange-400"
+              >
+                Meet the makers
+              </Link>
+            </motion.div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              {[
+                { number: "01", title: "Select", text: "Strong, seasoned wood chosen for grain and balance." },
+                { number: "02", title: "Shape", text: "Traditional turning creates a comfortable daily grip." },
+                { number: "03", title: "Finish", text: "Smooth polishing brings out the natural character." },
+              ].map((step, index) => (
+                <motion.div
+                  key={step.number}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.12 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  className="group rounded-2xl border border-orange-100/15 bg-white/5 p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-2 hover:border-orange-300/40 hover:bg-orange-100/10"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-3xl font-black text-orange-300/60">{step.number}</span>
+                    <span className="h-2 w-2 rounded-full bg-orange-300 transition group-hover:scale-150" />
+                  </div>
+                  <h3 className="mt-8 text-xl font-black">{step.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-orange-100/65">{step.text}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-20 grid grid-cols-2 gap-6 border-t border-orange-100/15 pt-8 md:grid-cols-4">
+            {[
+              ["25+", "Years of craft"],
+              ["50k+", "Happy kitchens"],
+              ["100%", "Natural finish"],
+              ["All India", "Delivery"],
+            ].map(([value, label]) => (
+              <div key={label}>
+                <p className="text-3xl font-black text-orange-300 md:text-4xl">{value}</p>
+                <p className="mt-2 text-xs font-bold uppercase tracking-widest text-orange-100/55">{label}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -303,7 +417,7 @@ export default function Home() {
             <motion.div
               key={index}
               whileHover={{ scale: 0.98 }}
-              className="min-w-[280px] flex-shrink-0"
+              className="min-w-70 shrink-0"
             >
               <ProductCard product={product} />
             </motion.div>
@@ -312,13 +426,13 @@ export default function Home() {
       </motion.section>
 
       {/* TRUST SECTION */}
-      <section className="py-24 bg-gradient-to-r from-orange-50 to-yellow-50">
+      <section className="py-24 bg-linear-to-r from-orange-50 to-yellow-50">
         <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10 px-6">
           {[
             {
               icon: <FaTruck />,
               title: "Fast Delivery",
-              desc: "Pan India Shipping",
+              desc: "All India Shipping",
             },
             {
               icon: <FaCheckCircle />,
