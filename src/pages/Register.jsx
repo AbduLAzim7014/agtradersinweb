@@ -31,8 +31,10 @@ export default function Register() {
     e.preventDefault();
 
     const { name, email, password } = formData;
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
-    if (!name || !email || !password) {
+    if (!normalizedName || !normalizedEmail || !password) {
       toast.error("All fields are required!");
       return;
     }
@@ -42,12 +44,12 @@ export default function Register() {
     try {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
-        email,
+        normalizedEmail,
         password,
       );
 
       await updateProfile(userCredential.user, {
-        displayName: name,
+        displayName: normalizedName,
       });
 
       toast.success("Account created successfully!");
@@ -105,21 +107,22 @@ export default function Register() {
       <ToastContainer />
 
       {/* Overlay */}
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+      <div className="absolute inset-0 bg-[#101F36]/75 backdrop-blur-sm"></div>
 
       {/* Register Card */}
       <div
         ref={cardRef}
-        className="relative z-10 w-full max-w-md p-8 rounded-3xl bg-white/20 shadow-2xl backdrop-blur-lg border border-white/30 transition-transform duration-300 animate-floating"
+        className="relative z-10 w-full max-w-md rounded-3xl border border-[#D6A84B]/35 bg-[#F8F5EF] p-8 text-[#101F36] shadow-2xl transition-transform duration-300"
       >
-        <h2 className="text-3xl font-bold text-center mb-6 text-white">
+        <Link to="/" className="text-sm font-bold text-[#956C20] hover:text-[#101F36]">Back to home</Link>
+        <h2 className="ag-display mb-6 mt-7 text-center text-3xl font-bold text-[#101F36]">
           Create Account
         </h2>
 
         <form onSubmit={handleRegister} className="space-y-4">
           {/* Name */}
           <div>
-            <label className="block mb-1 text-white font-medium">Name</label>
+            <label className="block mb-1 font-medium text-[#101F36]">Name</label>
 
             <input
               type="text"
@@ -127,13 +130,15 @@ export default function Register() {
               placeholder="Enter your name"
               value={formData.name}
               onChange={handleChange}
-              className="w-full border border-white/30 rounded px-3 py-2 bg-white/20 text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+              autoComplete="name"
+              required
+              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-[#101F36] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
           </div>
 
           {/* Email */}
           <div>
-            <label className="block mb-1 text-white font-medium">Email</label>
+            <label className="block mb-1 font-medium text-[#101F36]">Email</label>
 
             <input
               type="email"
@@ -141,13 +146,15 @@ export default function Register() {
               placeholder="Enter email"
               value={formData.email}
               onChange={handleChange}
-              className="w-full border border-white/30 rounded px-3 py-2 bg-white/20 text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+              autoComplete="email"
+              required
+              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-[#101F36] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
           </div>
 
           {/* Password */}
           <div className="relative">
-            <label className="block mb-1 text-white font-medium">
+            <label className="block mb-1 font-medium text-[#101F36]">
               Password
             </label>
 
@@ -157,12 +164,15 @@ export default function Register() {
               placeholder="Enter password"
               value={formData.password}
               onChange={handleChange}
-              className="w-full border border-white/30 rounded px-3 py-2 bg-white/20 text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+              autoComplete="new-password"
+              minLength={6}
+              required
+              className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-[#101F36] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
 
             <button
               type="button"
-              className="absolute right-3 top-9 text-white"
+              className="absolute right-3 top-9 text-[#101F36]"
               onClick={() => setShowPassword(!showPassword)}
             >
               {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -173,16 +183,16 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-linear-to-r from-orange-500 to-pink-500 hover:from-pink-500 hover:to-orange-500 text-white py-2 rounded shadow-lg transition-all duration-300"
+            className="w-full rounded-xl bg-[#101F36] py-3 font-bold text-white shadow-lg transition-all duration-300 hover:bg-[#263A56]"
           >
             {loading ? "Creating..." : "Register"}
           </button>
         </form>
 
         {/* Login Link */}
-        <p className="text-sm mt-4 text-center text-white/80">
+        <p className="mt-4 text-center text-sm text-gray-600">
           Already have an account?
-          <Link to="/login" className="text-orange-400 ml-1 hover:underline">
+          <Link to="/login" className="ml-1 font-bold text-[#956C20] hover:underline">
             Login
           </Link>
         </p>

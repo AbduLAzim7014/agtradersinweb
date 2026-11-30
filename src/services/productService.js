@@ -26,14 +26,24 @@ const normalizeProduct = (product) => {
   };
 };
 
+export const getFirestoreProducts = async () => {
+  const snapshot = await getDocs(productsCollection);
+  return snapshot.docs.map((productDoc) =>
+    normalizeProduct({
+      ...productDoc.data(),
+      id: productDoc.id,
+      catalogSource: "firestore",
+    }),
+  );
+};
+
 export const getProducts = async () => {
   try {
-    const snapshot = await getDocs(productsCollection);
-    return snapshot.docs.map((productDoc) =>
-      normalizeProduct({ id: productDoc.id, ...productDoc.data() }),
-    );
+    return await getFirestoreProducts();
   } catch {
-    return localProducts.map(normalizeProduct);
+    return localProducts.map((product) =>
+      normalizeProduct({ ...product, catalogSource: "local" }),
+    );
   }
 };
 
@@ -44,10 +54,18 @@ export const getProductById = async (id) => {
   try {
     const productDoc = await getDoc(doc(db, "products", String(id)));
     return productDoc.exists()
-      ? normalizeProduct({ id: productDoc.id, ...productDoc.data() })
-      : localProduct || null;
+      ? normalizeProduct({
+          ...productDoc.data(),
+          id: productDoc.id,
+          catalogSource: "firestore",
+        })
+      : localProduct
+        ? normalizeProduct({ ...localProduct, catalogSource: "local" })
+        : null;
   } catch {
-    return localProduct ? normalizeProduct(localProduct) : null;
+    return localProduct
+      ? normalizeProduct({ ...localProduct, catalogSource: "local" })
+      : null;
   }
 };
 
@@ -58,14 +76,22 @@ export const getProductBySlug = async (slug) => {
     );
     if (!snapshot.empty) {
       const productDoc = snapshot.docs[0];
-      return normalizeProduct({ id: productDoc.id, ...productDoc.data() });
+      return normalizeProduct({
+        ...productDoc.data(),
+        id: productDoc.id,
+        catalogSource: "firestore",
+      });
     }
   } catch {
     const localProduct = localProducts.find((product) => product.slug === slug);
-    return localProduct ? normalizeProduct(localProduct) : null;
+    return localProduct
+      ? normalizeProduct({ ...localProduct, catalogSource: "local" })
+      : null;
   }
   const localProduct = localProducts.find((product) => product.slug === slug);
-  return localProduct ? normalizeProduct(localProduct) : null;
+  return localProduct
+    ? normalizeProduct({ ...localProduct, catalogSource: "local" })
+    : null;
 };
 
 export const addProduct = (product) => addDoc(productsCollection, product);
@@ -75,11 +101,6 @@ export const createProduct = async (product) => {
   return { id: productRef.id, ...product };
 };
 
-export const updateProduct = async (id, product) => {
-  try {
-    return await updateDoc(doc(db, "products", String(id)), product);
-  } catch (error) {
-    return null;
-  }
-};
+export const updateProduct = (id, product) =>
+  updateDoc(doc(db, "products", String(id)), product);
 export const deleteProduct = (id) => deleteDoc(doc(db, "products", String(id)));

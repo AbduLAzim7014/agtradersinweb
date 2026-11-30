@@ -7,24 +7,28 @@ import {
   FaTruck,
   FaRegClock,
   FaUndo,
-  FaHeadset,
   FaTimesCircle,
 } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
-import { getOrders, updateOrder } from "../services/orderService";
-import { auth } from "./config/firebase";
+import { useAuth } from "../context/AuthContext";
+import {
+  getOrders,
+  updateOrderStatusWithInventory,
+} from "../services/orderService";
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openOrder, setOpenOrder] = useState(null);
+  const [trackingOrder, setTrackingOrder] = useState(null);
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { user } = useAuth();
 
   const fetchOrders = useCallback(async () => {
-    if (auth.currentUser) {
+    if (user?.uid) {
       try {
-        const fetchedOrders = await getOrders(auth.currentUser.uid);
+        const fetchedOrders = await getOrders(user.uid);
         // Sort by date descending (Newest first)
         setOrders(fetchedOrders);
       } catch (error) {
@@ -32,7 +36,7 @@ export default function Orders() {
       }
     }
     setLoading(false);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     fetchOrders();
@@ -50,15 +54,32 @@ export default function Orders() {
   };
 
   const cancelOrder = async (id) => {
+    const order = orders.find((item) => item.id === id);
+    if (!order || !["Pending", "Processing"].includes(order.status)) {
+      toast.info("This order can no longer be cancelled.");
+      return;
+    }
     if (!window.confirm("Are you sure you want to cancel this order?")) return;
     try {
-      await updateOrder(id, { status: "Cancelled ❌" });
+      const result = await updateOrderStatusWithInventory(id, "Cancelled");
       setOrders((prev) =>
-        prev.map((o) => (o.id === id ? { ...o, status: "Cancelled ❌" } : o)),
+        prev.map((o) =>
+          o.id === id
+            ? { ...o, status: "Cancelled", deliveryStatus: "Cancelled" }
+            : o,
+        ),
       );
-      toast.success("Order cancelled successfully");
+      toast.success(
+        result.inventoryRestored
+          ? "Order cancelled and stock restored."
+          : "Order cancelled successfully.",
+      );
     } catch (error) {
-      toast.error("Cancellation period has expired or error occurred");
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to cancel this order.",
+      );
     }
   };
 
@@ -167,10 +188,16 @@ export default function Orders() {
                         : "Order Details"}
                     </button>
                     <button
-                      onClick={() => toast.info("Tracking API simulation...")}
+                      onClick={() =>
+                        setTrackingOrder(
+                          trackingOrder === order.id ? null : order.id,
+                        )
+                      }
                       className="btn-secondary"
+                      aria-expanded={trackingOrder === order.id}
                     >
-                      <FaTruck className="inline mr-2" /> Track
+                      <FaTruck className="inline mr-2" />
+                      {trackingOrder === order.id ? "Hide tracking" : "Track order"}
                     </button>
                     <button
                       onClick={() => handleReorderAll(order.items)}
@@ -178,7 +205,7 @@ export default function Orders() {
                     >
                       Reorder Everything
                     </button>
-                    {order.status !== "Cancelled ❌" && (
+                    {["Pending", "Processing"].includes(order.status) && (
                       <button
                         onClick={() => cancelOrder(order.id)}
                         className="ml-auto text-red-500 text-sm font-bold hover:underline flex items-center gap-1"
@@ -187,6 +214,9 @@ export default function Orders() {
                       </button>
                     )}
                   </div>
+                  {trackingOrder === order.id && (
+                    <OrderTracking order={order} />
+                  )}
                 </div>
 
                 {/* DETAILS ACCORDION */}
@@ -204,9 +234,12 @@ export default function Orders() {
                             Shipping Address
                           </p>
                           <p className="text-gray-700 leading-relaxed">
-                            Default Jodhpur Office
+                            {order.shippingAddress?.name || "Delivery address"}
                             <br />
-                            Rajasthan, 342001
+                            {order.shippingAddress?.address ||
+                              "Address not available"}
+                            <br />
+                            {order.shippingAddress?.phone || ""}
                           </p>
                         </div>
                         <div>
@@ -230,6 +263,54 @@ export default function Orders() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function OrderTracking({ order }) {
+  const status = order.status || order.deliveryStatus || "Pending";
+  const steps = ["Pending", "Processing", "Shipped", "Delivered"];
+
+  if (status === "Cancelled") {
+    return (
+      <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
+        This order was cancelled.
+      </div>
+    );
+  }
+
+  const currentStep = steps.indexOf(status);
+
+  return (
+    <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
+      <ol className="grid gap-3 sm:grid-cols-4">
+        {steps.map((step, index) => {
+          const isComplete = currentStep >= index;
+          return (
+            <li
+              key={step}
+              aria-current={status === step ? "step" : undefined}
+              className="flex items-center gap-2 text-sm"
+            >
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                  isComplete
+                    ? "bg-green-600 text-white"
+                    : "bg-gray-200 text-gray-500"
+                }`}
+              >
+                {index + 1}
+              </span>
+              <span className={isComplete ? "font-bold text-gray-900" : "text-gray-500"}>
+                {step}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 text-xs text-gray-500">
+        Status is updated by AG Traders. Live courier location is not connected.
+      </p>
     </div>
   );
 }

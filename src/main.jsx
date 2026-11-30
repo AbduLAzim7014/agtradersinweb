@@ -6,15 +6,18 @@ import Index from "./Index";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { CompareProvider } from "./context/CompareContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
       <CartProvider>
         <WishlistProvider>
-          <AuthProvider>
-            <Index />
-          </AuthProvider>
+          <CompareProvider>
+            <AuthProvider>
+              <Index />
+            </AuthProvider>
+          </CompareProvider>
         </WishlistProvider>
       </CartProvider>
     </BrowserRouter>

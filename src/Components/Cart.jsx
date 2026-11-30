@@ -1,13 +1,56 @@
-import React from "react";
+import React, { useState } from "react";
 import { useCart } from "../context/CartContext";
 import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaTrash, FaMinus, FaPlus, FaShoppingBag } from "react-icons/fa";
+import {
+  FaTrash,
+  FaMinus,
+  FaPlus,
+  FaShoppingBag,
+  FaWhatsapp,
+} from "react-icons/fa";
+import { toast } from "react-toastify";
+import {
+  freeShippingMinimum,
+  isCatalogVerified,
+  isVerifiedCatalogProduct,
+} from "../storeStatus";
 
 export default function CartPage() {
   const { cart, updateQty, removeFromCart, totalPrice } = useCart();
   const navigate = useNavigate();
+  const [followUpConsent, setFollowUpConsent] = useState(false);
   const fallbackImage = "https://via.placeholder.com/320x240?text=No+Image";
+  const cartPricesVerified =
+    cart.length > 0 && cart.every(isVerifiedCatalogProduct);
+  const savedCartNeedsRefresh =
+    isCatalogVerified &&
+    cart.some((item) => item.catalogSource !== "firestore");
+  const shippingCharge = cartPricesVerified
+    ? totalPrice >= freeShippingMinimum
+      ? 0
+      : 99
+    : null;
+  const amountForFreeShipping = cartPricesVerified
+    ? Math.max(0, freeShippingMinimum - totalPrice)
+    : null;
+
+  const requestCartFollowUp = () => {
+    if (!followUpConsent) {
+      toast.info("Please consent before requesting a cart follow-up.");
+      return;
+    }
+
+    const itemList = cart
+      .map((item) => `${item.name} × ${item.qty}`)
+      .join(", ");
+    const message = `I consent to AG Traders contacting me about this cart. Please help me complete this order: ${itemList}`;
+    window.open(
+      `https://wa.me/917728011202?text=${encodeURIComponent(message)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-10 px-4">
@@ -79,11 +122,15 @@ export default function CartPage() {
                         </h4>
                         <div className="flex items-center justify-center sm:justify-start gap-4 mt-2">
                           <p className="font-bold text-orange-600 text-lg">
-                            ₹{item.price}
+                            {isVerifiedCatalogProduct(item)
+                              ? `₹${item.price}`
+                              : "Price on request"}
                           </p>
                           <span className="text-gray-300">|</span>
                           <p className="text-sm text-gray-500 font-medium">
-                            Subtotal: ₹{item.price * item.qty}
+                            {isVerifiedCatalogProduct(item)
+                              ? `Subtotal: ₹${item.price * item.qty}`
+                              : `${item.qty} item${item.qty === 1 ? "" : "s"}`}
                           </p>
                         </div>
 
@@ -111,6 +158,11 @@ export default function CartPage() {
 
                         <button
                           onClick={() => updateQty(item._id, "inc")}
+                          disabled={
+                            !isVerifiedCatalogProduct(item) ||
+                            (Number.isFinite(Number(item.stock)) &&
+                              item.qty >= Number(item.stock))
+                          }
                           className="w-10 h-10 flex items-center justify-center text-gray-600 hover:bg-white hover:shadow-sm rounded-lg transition-all"
                         >
                           <FaPlus size={12} />
@@ -132,27 +184,45 @@ export default function CartPage() {
                 </h3>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between text-gray-600 font-medium">
-                    <span>Subtotal</span>
-                    <span>₹{totalPrice}</span>
-                  </div>
-
-                  <div className="flex justify-between text-gray-600 font-medium">
-                    <span>Delivery</span>
-                    <span className="text-green-600 font-bold uppercase text-sm">
-                      Free
-                    </span>
-                  </div>
-
-                  <div className="pt-4 border-t border-gray-100">
-                    <div className="flex justify-between text-xl font-black text-gray-900">
-                      <span>Total Amount</span>
-                      <span>₹{totalPrice}</span>
-                    </div>
-                    <p className="text-right text-xs text-green-600 font-bold mt-1">
-                      You save ₹0 on this order
+                  {cartPricesVerified ? (
+                    <>
+                      <div className="flex justify-between text-gray-600 font-medium">
+                        <span>Subtotal</span>
+                        <span>₹{totalPrice}</span>
+                      </div>
+                      <div className="flex justify-between text-gray-600 font-medium">
+                        <span>Delivery</span>
+                        <span
+                          className={
+                            shippingCharge === 0
+                              ? "font-bold text-green-600"
+                              : ""
+                          }
+                        >
+                          {shippingCharge === 0 ? "Free" : `₹${shippingCharge}`}
+                        </span>
+                      </div>
+                      <div className="border-t border-gray-100 pt-4">
+                        <div className="flex justify-between text-xl font-black text-gray-900">
+                          <span>Total Amount</span>
+                          <span>₹{totalPrice + shippingCharge}</span>
+                        </div>
+                        <p
+                          className={`mt-1 text-right text-xs font-bold ${shippingCharge === 0 ? "text-green-600" : "text-gray-500"}`}
+                        >
+                          {shippingCharge === 0
+                            ? "Free delivery unlocked"
+                            : `Add ₹${amountForFreeShipping} more for free delivery`}
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="rounded-xl bg-orange-50 p-4 text-sm leading-6 text-gray-600">
+                      {savedCartNeedsRefresh
+                        ? "This saved cart has older product details. Remove the items and add them again to refresh verified prices and stock."
+                        : "Prices and stock are being confirmed. Current totals will appear once the catalog is verified."}
                     </p>
-                  </div>
+                  )}
                 </div>
 
                 <button
@@ -162,9 +232,35 @@ export default function CartPage() {
                   PROCEED TO CHECKOUT
                 </button>
 
-                <p className="text-center text-gray-400 text-[10px] mt-4 uppercase font-bold tracking-widest">
-                  Secure SSL Encryption
+                <p className="mt-4 text-center text-xs text-gray-500">
+                  {cartPricesVerified
+                    ? "Cash on delivery is available at checkout."
+                    : "Checkout remains paused until catalog verification."}
                 </p>
+                <div className="mt-6 border-t border-gray-100 pt-5">
+                  <label className="flex items-start gap-2 text-xs leading-5 text-gray-600">
+                    <input
+                      type="checkbox"
+                      checked={followUpConsent}
+                      onChange={(event) =>
+                        setFollowUpConsent(event.target.checked)
+                      }
+                      className="mt-1 accent-green-700"
+                    />
+                    <span>
+                      I consent to contact about this cart through WhatsApp.
+                      The message opens as a draft and is sent only if I confirm.
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={requestCartFollowUp}
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-green-200 bg-green-50 px-4 text-sm font-bold text-green-800 transition hover:bg-green-100"
+                  >
+                    <FaWhatsapp aria-hidden="true" />
+                    Request cart follow-up
+                  </button>
+                </div>
               </div>
             </div>
           )}

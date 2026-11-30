@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import RootLayout from "./Layout/RootLayout";
 
-import Home from "./Components/Home";
+import Home from "./Components/HomeRedesign";
 import Contact from "./Components/Contact";
 import Service from "./Components/Service";
 import Products from "./Components/Products";
@@ -22,18 +22,20 @@ import { onAuthStateChanged } from "firebase/auth";
 import EmailOtpLogin from "./pages/EmailOtpLogin";
 import ProductDetails from "./Components/ProductDetails";
 import Admin from "./pages/Admin";
+import Compare from "./pages/Compare";
 
 export default function Index() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let settled = false;
+    let initialStateResolved = false;
     const finishLoading = (currentUser) => {
-      if (settled) return;
-      settled = true;
       setUser(currentUser);
-      setLoading(false);
+      if (!initialStateResolved) {
+        initialStateResolved = true;
+        setLoading(false);
+      }
     };
 
     let unsubscribe = () => {};
@@ -45,7 +47,9 @@ export default function Index() {
       finishLoading(null);
     }
 
-    const fallbackTimer = window.setTimeout(() => finishLoading(null), 3000);
+    const fallbackTimer = window.setTimeout(() => {
+      if (!initialStateResolved) finishLoading(null);
+    }, 3000);
 
     return () => {
       window.clearTimeout(fallbackTimer);
@@ -65,17 +69,22 @@ export default function Index() {
     );
   }
 
+  const accountUser = user && !user.isAnonymous;
+
   return (
     <Routes>
       {/* Login / Register */}
-      <Route path="/login" element={!user ? <Login /> : <Navigate to="/" />} />
+      <Route
+        path="/login"
+        element={!accountUser ? <Login /> : <Navigate to="/" />}
+      />
       <Route
         path="/register"
-        element={!user ? <Register /> : <Navigate to="/" />}
+        element={!accountUser ? <Register /> : <Navigate to="/" />}
       />
       <Route
         path="/admin"
-        element={user ? <Admin /> : <Navigate to="/login" />}
+        element={accountUser ? <Admin /> : <Navigate to="/login" />}
       />
 
       {/* Main Layout */}
@@ -88,15 +97,16 @@ export default function Index() {
         <Route path="/product/:slug" element={<ProductDetails />} />{" "}
         <Route path="cart" element={<Cart />} />
         <Route path="wishlist" element={<Wishlist />} />
+        <Route path="compare" element={<Compare />} />
         <Route path="otp" element={<EmailOtpLogin />} />
         {/* Protected Routes */}
         <Route
           path="checkout"
-          element={user ? <CheckOut /> : <Navigate to="/login" />}
+          element={<CheckOut />}
         />
         <Route
           path="profile"
-          element={user ? <Profile /> : <Navigate to="/login" />}
+          element={accountUser ? <Profile /> : <Navigate to="/login" />}
         />
         <Route
           path="orders"

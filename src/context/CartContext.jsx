@@ -17,38 +17,63 @@ export const CartProvider = ({ children }) => {
   // ➕ Add To Cart
   const addToCart = (product, quantity = 1) => {
     const productId = product._id || product.id;
-    const qtyToAdd = quantity || 1;
-    const exist = cart.find((item) => item._id === productId);
+    const qtyToAdd = Math.max(1, Math.floor(Number(quantity) || 1));
+    const stock = Number(product.stock);
+    if (!productId || !Number.isFinite(stock) || stock <= 0) return;
 
-    if (exist) {
-      setCart(
-        cart.map((item) =>
-          item._id === productId ? { ...item, qty: item.qty + qtyToAdd } : item,
-        ),
+    setCart((current) => {
+      const existing = current.find((item) => item._id === productId);
+      if (!existing) {
+        return [
+          ...current,
+          {
+            ...product,
+            _id: productId,
+            qty: Math.min(qtyToAdd, stock),
+          },
+        ];
+      }
+
+      const availableStock = Number(existing.stock ?? product.stock);
+      const nextQty = existing.qty + qtyToAdd;
+      return current.map((item) =>
+        item._id === productId
+          ? {
+              ...item,
+              ...product,
+              _id: productId,
+              qty: Number.isFinite(availableStock)
+                ? Math.min(nextQty, Math.max(1, availableStock))
+                : existing.qty,
+            }
+          : item,
       );
-    } else {
-      setCart([...cart, { ...product, _id: productId, qty: qtyToAdd }]);
-    }
+    });
   };
 
   // ➕➖ Update Quantity
   const updateQty = (id, type) => {
-    setCart(
-      cart.map((item) =>
-        item._id === id
-          ? {
-              ...item,
-              qty:
-                type === "inc" ? item.qty + 1 : item.qty > 1 ? item.qty - 1 : 1,
-            }
-          : item,
-      ),
+    setCart((current) =>
+      current.map((item) => {
+        if (item._id !== id) return item;
+
+        const stock = Number(item.stock);
+        if (type === "inc" && !Number.isFinite(stock)) return item;
+
+        return {
+          ...item,
+          qty:
+            type === "inc"
+              ? Math.min(item.qty + 1, Math.max(1, stock))
+              : Math.max(1, item.qty - 1),
+        };
+      }),
     );
   };
 
   // ❌ Remove Item
   const removeFromCart = (id) => {
-    setCart(cart.filter((item) => item._id !== id));
+    setCart((current) => current.filter((item) => item._id !== id));
   };
 
   // 🧮 Total Price

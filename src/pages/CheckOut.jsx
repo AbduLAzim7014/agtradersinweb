@@ -1,12 +1,15 @@
 import React, { useReducer, useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { addOrder } from "../services/orderService";
-import { getProductById, updateProduct } from "../services/productService";
+import { placeOrderWithInventory } from "../services/orderService";
 import { auth } from "./config/firebase";
-const paymentServerUrl =
-  import.meta.env.VITE_PAYMENT_SERVER_URL || "http://localhost:5000";
+import { signInAnonymously } from "firebase/auth";
+import {
+  freeShippingMinimum,
+  isCatalogVerified,
+  isVerifiedCatalogProduct,
+} from "../storeStatus";
 
 const initialState = {
   step: 1,
@@ -14,9 +17,6 @@ const initialState = {
   formData: { name: "", email: "", phone: "", address: "" },
   savedAddresses: [],
   selectedAddress: null,
-  paymentMethod: "cod",
-  coupon: "",
-  discount: 0,
 };
 
 function reducer(state, action) {
@@ -32,98 +32,10 @@ function reducer(state, action) {
       return { ...state, selectedAddress: action.value, step: 2 };
     case "SET_STEP":
       return { ...state, step: action.step };
-    case "SET_PAYMENT":
-      return { ...state, paymentMethod: action.method };
     case "SET_LOADING":
       return { ...state, loading: action.value };
-    case "SET_COUPON":
-      return { ...state, coupon: action.value };
-    case "SET_DISCOUNT":
-      return { ...state, discount: action.value };
     default:
       return state;
-  }
-}
-
-async function loadRazorpayScript() {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
-async function handleRazorpayPayment({
-  amount,
-  orderId,
-  name,
-  email,
-  phone,
-  onSuccess,
-}) {
-  if (!import.meta.env.VITE_RAZORPAY_KEY_ID) {
-    toast.error("Razorpay is not configured. Add VITE_RAZORPAY_KEY_ID to .env.");
-    return;
-  }
-
-  const loaded = await loadRazorpayScript();
-  if (!loaded) {
-    toast.error("Unable to load Razorpay checkout. Please try again later.");
-    return;
-  }
-
-  try {
-    const response = await fetch(`${paymentServerUrl}/api/create-order`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ amount, receipt: orderId }),
-    });
-    const data = await response.json();
-    if (!response.ok)
-      throw new Error(data.error || "Failed to create payment order");
-
-    const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-      amount: data.amount,
-      currency: data.currency,
-      name: "AG Traders",
-      description: "Order Payment",
-      order_id: data.id,
-      handler: async function (razorpayResponse) {
-        const verifyRes = await fetch(`${paymentServerUrl}/api/verify-payment`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(razorpayResponse),
-          });
-        const verifyData = await verifyRes.json();
-        if (verifyRes.ok && verifyData.verified) {
-          toast.success("Payment successful!");
-          await onSuccess(razorpayResponse);
-          return;
-        }
-        toast.error("Payment verification failed.");
-      },
-      modal: {
-        ondismiss: () => toast.info("Payment cancelled."),
-      },
-      prefill: {
-        name: name || "",
-        email: email || "",
-        contact: phone || "",
-      },
-      theme: { color: "#F97316" },
-    };
-
-    const rzp = new window.Razorpay(options);
-    rzp.open();
-  } catch (error) {
-    toast.error(error.message);
   }
 }
 
@@ -132,13 +44,30 @@ export default function CheckOut() {
   const navigate = useNavigate();
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const shippingCharge = totalPrice > 1000 ? 0 : 99;
-  const grandTotal = Math.max(0, totalPrice + shippingCharge - state.discount);
+  const cartPricesVerified =
+    cart.length > 0 && cart.every(isVerifiedCatalogProduct);
+  const savedCartNeedsRefresh =
+    isCatalogVerified &&
+    cart.some((item) => item.catalogSource !== "firestore");
+  const shippingCharge = cartPricesVerified
+    ? totalPrice >= freeShippingMinimum
+      ? 0
+      : 99
+    : 0;
+  const grandTotal = totalPrice + shippingCharge;
   const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("addresses")) || [];
-    dispatch({ type: "SET_ADDRESSES", value: saved });
+    try {
+      const saved = JSON.parse(localStorage.getItem("addresses") || "[]");
+      dispatch({
+        type: "SET_ADDRESSES",
+        value: Array.isArray(saved) ? saved : [],
+      });
+    } catch {
+      dispatch({ type: "SET_ADDRESSES", value: [] });
+      toast.error("Saved addresses could not be loaded. Please add your address again.");
+    }
   }, []);
 
   const saveAddress = () => {
@@ -149,51 +78,54 @@ export default function CheckOut() {
     const updated = [state.formData, ...state.savedAddresses];
     localStorage.setItem("addresses", JSON.stringify(updated));
     dispatch({ type: "SET_ADDRESSES", value: updated });
+    dispatch({ type: "SELECT_ADDRESS", value: state.formData });
     toast.success("Address added successfully");
   };
 
-  const processOrder = async (paymentStatus, paymentDetails = null) => {
+  const processOrder = async () => {
+    if (
+      !isCatalogVerified ||
+      cart.some((item) => item.catalogSource !== "firestore")
+    ) {
+      return toast.info(
+        "Orders are paused until product prices and stock are confirmed.",
+      );
+    }
     if (!state.selectedAddress) return toast.error("Select an address first");
-    if (!auth.currentUser) return toast.error("Please login to continue");
     if (cart.length === 0) return toast.error("Your cart is empty");
 
     dispatch({ type: "SET_LOADING", value: true });
 
-    const order = {
-      orderId: "ORD-" + Math.random().toString(36).substr(2, 9).toUpperCase(),
-      items: cart,
-      total: grandTotal,
-      shippingAddress: state.selectedAddress,
-      paymentMethod: state.paymentMethod,
-      paymentStatus,
-      paymentDetails: paymentDetails
-        ? {
-            orderId: paymentDetails.razorpay_order_id,
-            paymentId: paymentDetails.razorpay_payment_id,
-          }
-        : null,
-      deliveryStatus: "Pending",
-      userId: auth.currentUser.uid,
-      createdAt: new Date().toISOString(),
-      status: paymentStatus === "Paid" ? "Processing" : "Pending",
-    };
-
     try {
-      await addOrder(order);
-      // Update Stock logic
-      for (const item of cart) {
-        const product = await getProductById(item._id || item.id);
-        if (product && product.stock >= item.qty) {
-          await updateProduct(item._id || item.id, {
-            stock: product.stock - item.qty,
-          });
-        }
-      }
+      const orderUser =
+        auth.currentUser || (await signInAnonymously(auth)).user;
+      const order = {
+        orderId: "ORD-" + Math.random().toString(36).substr(2, 9).toUpperCase(),
+        items: cart,
+        total: grandTotal,
+        shippingAddress: state.selectedAddress,
+        paymentMethod: "cod",
+        paymentStatus: "Pending",
+        paymentDetails: null,
+        deliveryStatus: "Pending",
+        userId: orderUser.uid,
+        isGuestOrder: orderUser.isAnonymous,
+        createdAt: new Date().toISOString(),
+        status: "Pending",
+      };
+
+      await placeOrderWithInventory(order);
       cart.forEach((item) => removeFromCart(item._id));
-      toast.success("Order Placed Successfully! 🚀");
+      toast.success("Order placed successfully.");
       navigate("/orders");
-    } catch (err) {
-      toast.error("Failed to place order. Please try again.");
+    } catch (error) {
+      const message =
+        error?.code === "auth/operation-not-allowed"
+          ? "Guest checkout is disabled in Firebase. Enable Anonymous sign-in or sign in with an account."
+          : error instanceof Error
+            ? error.message
+            : "Failed to place order. Please try again.";
+      toast.error(message);
     } finally {
       dispatch({ type: "SET_LOADING", value: false });
     }
@@ -296,70 +228,53 @@ export default function CheckOut() {
                 Payment Method
               </h2>
 
-              <div className="space-y-3">
-                <button
-                  onClick={() =>
-                    dispatch({ type: "SET_PAYMENT", method: "cod" })
-                  }
-                  className={`w-full p-4 border-2 rounded-xl text-left flex items-center justify-between transition-colors ${state.paymentMethod === "cod" ? "border-orange-500 bg-orange-50" : "border-gray-100"}`}
-                >
-                  <span className="font-bold">Cash on Delivery</span>
-                  {state.paymentMethod === "cod" && (
-                    <div className="w-4 h-4 bg-orange-500 rounded-full border-2 border-white" />
-                  )}
-                </button>
-
-                <button
-                  onClick={() =>
-                    dispatch({ type: "SET_PAYMENT", method: "razorpay" })
-                  }
-                  className={`w-full p-4 border-2 rounded-xl text-left flex items-center justify-between transition-colors ${state.paymentMethod === "razorpay" ? "border-orange-500 bg-orange-50" : "border-gray-100"}`}
-                >
-                  <span className="font-bold">Razorpay / UPI</span>
-                  {state.paymentMethod === "razorpay" && (
-                    <div className="w-4 h-4 bg-orange-500 rounded-full border-2 border-white" />
-                  )}
-                </button>
+              <div className="rounded-xl border border-orange-100 bg-orange-50 p-4">
+                <p className="font-bold text-gray-800">Cash on Delivery</p>
+                <p className="mt-1 text-sm text-gray-600">
+                  Pay when your order arrives. Online payment will be added
+                  after its secure production setup is ready.
+                </p>
               </div>
-
-              {state.paymentMethod === "razorpay" ? (
-                <div className="mt-6 p-4 rounded-2xl border border-gray-200 bg-orange-50">
-                  <p className="font-semibold text-gray-800 mb-3">
-                    Pay using Razorpay. After payment success, your order will
-                    be placed automatically.
-                  </p>
-                  <button
-                    disabled={state.loading}
-                    onClick={async () => {
-                      const orderId =
-                        "ORD-" +
-                        Math.random().toString(36).substr(2, 9).toUpperCase();
-                      await handleRazorpayPayment({
-                        amount: grandTotal,
-                        orderId,
-                        name: state.formData.name,
-                        email: state.formData.email,
-                        phone: state.formData.phone,
-                        onSuccess: (paymentDetails) =>
-                          processOrder("Paid", paymentDetails),
-                      });
-                    }}
-                    className="w-full bg-orange-600 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-orange-700 transition-all disabled:bg-gray-400"
-                  >
-                    {state.loading
-                      ? "Processing payment..."
-                      : `Pay ₹${grandTotal} with Razorpay`}
-                  </button>
-                </div>
-              ) : (
-                <button
-                  disabled={state.loading}
-                  onClick={() => processOrder("Pending")}
-                  className="w-full mt-6 bg-orange-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-orange-100 hover:bg-orange-700 active:scale-[0.98] transition-all disabled:bg-gray-400 disabled:cursor-not-allowed"
-                >
-                  {state.loading ? "Placing order..." : "Place Order (COD)"}
-                </button>
+              {!auth.currentUser && (
+                <p className="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-4 text-sm text-gray-600">
+                  Guest checkout creates a private anonymous session for order
+                  history. Orders stay with that session and do not transfer to a
+                  separate account later.
+                  {" "}Prefer an account?{" "}
+                  <Link to="/login" className="font-bold text-orange-700 underline">
+                    Sign in
+                  </Link>
+                  .
+                </p>
               )}
+              {!isCatalogVerified && (
+                <p
+                  role="status"
+                  className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900"
+                >
+                  Checkout is temporarily paused while product prices and stock
+                  are confirmed.
+                </p>
+              )}
+              {savedCartNeedsRefresh && (
+                <p
+                  role="status"
+                  className="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-900"
+                >
+                  Your saved cart contains older product data. Remove those items and add current catalog products before checkout.
+                </p>
+              )}
+              <button
+                disabled={state.loading || !isCatalogVerified || !cartPricesVerified}
+                onClick={processOrder}
+                className="w-full mt-6 bg-orange-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-orange-100 hover:bg-orange-700 active:scale-[0.98] transition-all disabled:bg-gray-400 disabled:cursor-not-allowed"
+              >
+                {!isCatalogVerified || !cartPricesVerified
+                  ? "Orders temporarily paused"
+                  : state.loading
+                    ? "Placing order..."
+                    : "Place Order (COD)"}
+              </button>
             </section>
           )}
         </div>
@@ -376,60 +291,43 @@ export default function CheckOut() {
                   <span className="text-gray-500">
                     {item.name} <b className="text-gray-800">×{item.qty}</b>
                   </span>
-                  <span className="font-bold">₹{item.price * item.qty}</span>
+                  <span className="font-bold">
+                    {isVerifiedCatalogProduct(item)
+                      ? `₹${item.price * item.qty}`
+                      : "Price on request"}
+                  </span>
                 </div>
               ))}
             </div>
 
-            <div className="flex gap-2 mb-6">
-              <input
-                placeholder="Coupon Code"
-                className="flex-1 border p-2 rounded-lg text-sm outline-none"
-                onChange={(e) =>
-                  dispatch({
-                    type: "SET_COUPON",
-                    value: e.target.value.toUpperCase(),
-                  })
-                }
-              />
-              <button
-                onClick={() =>
-                  state.coupon === "SAVE10"
-                    ? dispatch({ type: "SET_DISCOUNT", value: 100 })
-                    : toast.error("Invalid Coupon")
-                }
-                className="bg-gray-100 px-4 py-2 rounded-lg text-sm font-bold"
-              >
-                Apply
-              </button>
-            </div>
-
-            <div className="space-y-3 border-t pt-4">
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>Subtotal ({itemCount} items)</span>
-                <span>₹{totalPrice}</span>
-              </div>
-              <div className="flex justify-between text-sm text-gray-500">
-                <span>Shipping</span>
-                <span
-                  className={
-                    shippingCharge === 0 ? "text-green-600 font-bold" : ""
-                  }
-                >
-                  {shippingCharge === 0 ? "FREE" : `₹${shippingCharge}`}
-                </span>
-              </div>
-              {state.discount > 0 && (
-                <div className="flex justify-between text-sm text-green-600 font-medium">
-                  <span>Coupon Discount</span>
-                  <span>-₹{state.discount}</span>
+            {cartPricesVerified ? (
+              <div className="space-y-3 border-t pt-4">
+                <div className="flex justify-between text-sm text-gray-500">
+                  <span>Subtotal ({itemCount} items)</span>
+                  <span>₹{totalPrice}</span>
                 </div>
-              )}
-              <div className="flex justify-between text-xl font-black text-gray-800 pt-2 border-t mt-2">
-                <span>Total</span>
-                <span>₹{grandTotal}</span>
+                <div className="flex justify-between text-sm text-gray-500">
+                  <span>Shipping</span>
+                  <span
+                    className={
+                      shippingCharge === 0 ? "text-green-600 font-bold" : ""
+                    }
+                  >
+                    {shippingCharge === 0 ? "FREE" : `₹${shippingCharge}`}
+                  </span>
+                </div>
+                <div className="flex justify-between border-t pt-2 text-xl font-black text-gray-800">
+                  <span>Total</span>
+                  <span>₹{grandTotal}</span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <p className="border-t pt-4 text-sm leading-6 text-gray-500">
+                {savedCartNeedsRefresh
+                  ? "Prices and totals are hidden for older saved-cart items. Add current catalog products to continue."
+                  : "Prices, delivery and total are hidden until the catalog is verified."}
+              </p>
+            )}
           </div>
         </aside>
       </div>

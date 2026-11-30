@@ -34,8 +34,8 @@ export default function Wishlist() {
   }, [items]);
 
   const handleAddToCart = (item) => {
-    if (item?.stock === 0) {
-      toast.error("Maaf kijiye, ye product out of stock hai.");
+    if (!Number.isFinite(Number(item?.stock)) || Number(item.stock) <= 0) {
+      toast.error("Product stock is unavailable or not confirmed.");
       return;
     }
     addToCart(item, 1);
@@ -139,7 +139,10 @@ export default function Wishlist() {
 
                   <div className="flex flex-row sm:flex-col gap-2 w-full sm:w-auto">
                     <button
-                      disabled={item?.stock === 0}
+                      disabled={
+                        !Number.isFinite(Number(item?.stock)) ||
+                        Number(item.stock) <= 0
+                      }
                       onClick={() => handleAddToCart(item)}
                       className={`flex-1 sm:w-12 h-12 flex items-center justify-center rounded-xl transition-all ${
                         item?.stock === 0

@@ -3,8 +3,16 @@ import { useParams, useLocation, Link } from "react-router-dom";
 import ProductCard from "../pages/ProductCard";
 import { getProducts } from "../services/productService";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaFilter, FaSearch, FaTimes, FaBoxOpen } from "react-icons/fa";
+import {
+  FaBalanceScale,
+  FaFilter,
+  FaSearch,
+  FaTimes,
+  FaBoxOpen,
+} from "react-icons/fa";
 import { products as localProducts } from "./BlogData/BlogData";
+import { isCatalogVerified, isVerifiedCatalogProduct } from "../storeStatus";
+import { useCompare } from "../context/CompareContext";
 
 export default function Products() {
   const { category: categoryParam } = useParams();
@@ -14,11 +22,15 @@ export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [sortBy, setSortBy] = useState("popular");
+  const [sortBy, setSortBy] = useState("newest");
   const [searchQuery, setSearchQuery] = useState(urlSearchQuery);
   const [priceRange, setPriceRange] = useState([0, 5000]); // Optimized range
-  const [minRating, setMinRating] = useState(0);
   const [inStockOnly, setInStockOnly] = useState(true);
+  const { compareIds } = useCompare();
+  const catalogVerified =
+    isCatalogVerified &&
+    products.length > 0 &&
+    products.every(isVerifiedCatalogProduct);
 
   // Initial Data Fetch
   useEffect(() => {
@@ -26,7 +38,13 @@ export default function Products() {
       setLoading(true);
       try {
         const fetched = await getProducts();
-        setProducts(fetched && fetched.length > 0 ? fetched : localProducts);
+        const catalog = fetched && fetched.length > 0 ? fetched : localProducts;
+        setProducts(catalog);
+        const maxPrice = catalog.reduce(
+          (highest, product) => Math.max(highest, Number(product.price) || 0),
+          0,
+        );
+        if (maxPrice > 0) setPriceRange([0, Math.ceil(maxPrice)]);
       } catch (error) {
         console.error("Fetch error, using local data:", error);
         setProducts(localProducts);
@@ -67,19 +85,28 @@ export default function Products() {
     let filtered = products.filter((product) => {
       const matchesCategory =
         selectedCategory === "All" || product.category === selectedCategory;
-      const matchesSearch =
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description?.toLowerCase().includes(searchQuery.toLowerCase());
+      const searchableText = [
+        product.name,
+        product.category,
+        product.material,
+        product.description,
+        ...(Array.isArray(product.features) ? product.features : []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      const matchesSearch = searchableText.includes(searchQuery.trim().toLowerCase());
       const matchesPrice =
-        product.price >= priceRange[0] && product.price <= priceRange[1];
-      const matchesRating = (product.rating || 0) >= minRating;
-      const matchesStock = inStockOnly ? product.stock > 0 : true;
+        !catalogVerified ||
+        (Number(product.price) >= priceRange[0] &&
+          Number(product.price) <= priceRange[1]);
+      const matchesStock =
+        inStockOnly && catalogVerified ? product.stock > 0 : true;
 
       return (
         matchesCategory &&
         matchesSearch &&
         matchesPrice &&
-        matchesRating &&
         matchesStock
       );
     });
@@ -87,30 +114,34 @@ export default function Products() {
     const sortMethods = {
       "price-low": (a, b) => a.price - b.price,
       "price-high": (a, b) => b.price - a.price,
-      rating: (a, b) => (b.rating || 0) - (a.rating || 0),
-      popular: (a, b) => (b.reviews || 0) - (a.reviews || 0),
       newest: (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
     };
 
     const sorted = [...filtered];
-    return sortMethods[sortBy] ? sorted.sort(sortMethods[sortBy]) : sorted;
+    const activeSort = catalogVerified ? sortBy : "newest";
+    return sortMethods[activeSort]
+      ? sorted.sort(sortMethods[activeSort])
+      : sorted;
   }, [
     products,
     selectedCategory,
     sortBy,
     searchQuery,
     priceRange,
-    minRating,
     inStockOnly,
+    catalogVerified,
   ]);
 
   const handleResetFilters = () => {
     setSelectedCategory("All");
     setSearchQuery("");
-    setPriceRange([0, 5000]);
-    setMinRating(0);
+    const maxPrice = products.reduce(
+      (highest, product) => Math.max(highest, Number(product.price) || 0),
+      0,
+    );
+    setPriceRange([0, Math.max(5000, Math.ceil(maxPrice))]);
     setInStockOnly(true);
-    setSortBy("popular");
+    setSortBy("newest");
   };
 
   if (loading) {
@@ -133,18 +164,25 @@ export default function Products() {
       className="min-h-screen bg-gray-50 pb-20"
     >
       {/* Hero Section */}
-      <div className="bg-linear-to-r from-orange-600 to-orange-700 text-white py-12 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 text-center">
+      <div className="relative overflow-hidden bg-[#101F36] py-14 text-white shadow-lg sm:py-18">
+        <div className="absolute inset-0 ag-grain opacity-70" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-4 text-center">
+          <p className="mb-3 text-[10px] font-black uppercase tracking-[0.24em] text-[#D6A84B]">AG Traders · Since 1985</p>
           <motion.h1
             initial={{ y: -20 }}
             animate={{ y: 0 }}
-            className="text-4xl md:text-5xl font-extrabold mb-3"
+            className="ag-display mb-3 text-4xl sm:text-5xl"
           >
-            Premium Wooden Products
+            Wooden kitchenware, thoughtfully chosen.
           </motion.h1>
-          <p className="text-orange-100 text-lg opacity-90">
-            Handcrafted with love, tradition, and 100% natural wood.
+          <p className="mx-auto max-w-2xl text-sm leading-6 text-white/65 sm:text-base">
+            Browse the current AG Traders collection of belans, chaklas and traditional kitchen tools.
           </p>
+          {!catalogVerified && (
+            <p className="mx-auto mt-5 max-w-xl rounded-xl border border-[#D6A84B]/30 bg-white/5 px-4 py-3 text-xs leading-5 text-[#E9D39B]">
+              Catalog prices and stock are being confirmed. Contact us for current availability.
+            </p>
+          )}
         </div>
       </div>
 
@@ -155,6 +193,7 @@ export default function Products() {
           <input
             type="text"
             placeholder="Search by name, material or use..."
+            aria-label="Search products by name, material or use"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-12 pr-12 py-4 border-none rounded-2xl focus:ring-2 focus:ring-orange-500 outline-none shadow-md text-gray-700 transition-all"
@@ -207,18 +246,61 @@ export default function Products() {
                 </div>
               </div>
 
+              <div className="mb-8 border-t border-gray-100 pt-6">
+                <h3 className="mb-4 text-sm font-bold uppercase tracking-widest text-gray-400">
+                  Price range
+                </h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="text-xs font-semibold text-gray-500">
+                    Min (₹)
+                    <input
+                      type="number"
+                      min="0"
+                      max={priceRange[1]}
+                      value={priceRange[0]}
+                      disabled={!catalogVerified}
+                      onChange={(event) =>
+                        setPriceRange(([_, max]) => [
+                          Math.max(0, Number(event.target.value) || 0),
+                          max,
+                        ])
+                      }
+                      className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-800"
+                    />
+                  </label>
+                  <label className="text-xs font-semibold text-gray-500">
+                    Max (₹)
+                    <input
+                      type="number"
+                      min="0"
+                      max={Math.max(priceRange[1], 5000)}
+                      value={priceRange[1]}
+                      disabled={!catalogVerified}
+                      onChange={(event) =>
+                        setPriceRange(([min]) => [
+                          min,
+                          Math.max(0, Number(event.target.value) || 0),
+                        ])
+                      }
+                      className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-800"
+                    />
+                  </label>
+                </div>
+              </div>
+
               {/* Stock Toggle */}
               <div className="pt-6 border-t border-gray-100">
                 <label className="flex items-center justify-between cursor-pointer group">
                   <span className="text-sm font-bold text-gray-700 group-hover:text-orange-600 transition-colors">
-                    In Stock Only
+                    {catalogVerified ? "In Stock Only" : "Availability pending"}
                   </span>
                   <div className="relative">
                     <input
                       type="checkbox"
                       checked={inStockOnly}
+                      disabled={!catalogVerified}
                       onChange={(e) => setInStockOnly(e.target.checked)}
-                      className="sr-only"
+                      className="sr-only disabled:cursor-not-allowed"
                     />
                     <div
                       className={`w-10 h-5 rounded-full transition-colors ${inStockOnly ? "bg-orange-500" : "bg-gray-300"}`}
@@ -242,7 +324,16 @@ export default function Products() {
                 </span>{" "}
                 high-quality items
               </p>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                {compareIds.length > 0 && (
+                  <Link
+                    to="/compare"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#101F36] px-4 text-xs font-bold text-white"
+                  >
+                    <FaBalanceScale aria-hidden="true" />
+                    Compare ({compareIds.length})
+                  </Link>
+                )}
                 <span className="text-sm text-gray-400 font-bold uppercase">
                   Sort:
                 </span>
@@ -251,11 +342,9 @@ export default function Products() {
                   onChange={(e) => setSortBy(e.target.value)}
                   className="bg-gray-50 border-none text-sm font-bold text-gray-700 py-2 pl-4 pr-8 rounded-xl focus:ring-2 focus:ring-orange-500 cursor-pointer"
                 >
-                  <option value="popular">Popularity</option>
                   <option value="newest">Newest</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="rating">Top Rated</option>
+                  <option value="price-low" disabled={!catalogVerified}>Price: Low to High</option>
+                  <option value="price-high" disabled={!catalogVerified}>Price: High to Low</option>
                 </select>
               </div>
             </div>
@@ -264,7 +353,7 @@ export default function Products() {
               {filteredProducts.length > 0 ? (
                 <motion.div
                   layout
-                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 gap-8"
+                  className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
                 >
                   {filteredProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />

@@ -13,17 +13,17 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { auth } from "../pages/config/firebase";
 import { getProducts } from "../services/productService";
+import { isVerifiedCatalogProduct } from "../storeStatus";
 import { ToastContainer } from "react-toastify";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import chaklaImage from "../assets/Images/yellow.png";
 import belanImage from "../assets/Images/Specialbelan.png";
 import mataniImage from "../assets/Images/goolgotani.png";
-import agTradersLogo from "../assets/Images/ChatGPT Image Feb 14, 2026, 03_21_52 AM.png";
 
 const menuItems = [
   { name: "Home", path: "/" },
-  { name: "Products", path: "/product" },
-  { name: "Service", path: "/service" },
+  { name: "Shop", path: "/product" },
+  { name: "Our Heritage", path: "/#heritage" },
   { name: "Contact", path: "/contact" },
 ];
 
@@ -140,7 +140,8 @@ export default function Header() {
 
   const handleSearchSubmit = (e) => {
     if (e.key === "Enter" && searchQuery.trim()) {
-      navigate(`/product?search=${searchQuery.trim()}`);
+      const params = new URLSearchParams({ search: searchQuery.trim() });
+      navigate(`/product?${params.toString()}`);
       setIsSearchOpen(false);
       setSearchQuery("");
     }
@@ -165,21 +166,15 @@ export default function Header() {
             : "bg-white py-4"
         }`}
       >
-        <div className="max-w-7xl mx-auto flex min-w-0 items-center justify-between gap-1 px-2 sm:gap-2 sm:px-4">
-          {/* BRAND LOGO */}
-          <Link to="/" className="flex shrink-0 flex-col group">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <img
-                src={agTradersLogo}
-                alt="AG Traders logo"
-                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover"
-              />
-              <h1 className="hidden sm:block text-xl lg:text-2xl font-black text-orange-600 tracking-tighter italic leading-none group-hover:scale-105 transition-transform">
-                AG TRADERS
-              </h1>
-            </div>
-            <span className="hidden sm:block text-[9px] uppercase font-bold tracking-[0.2em] text-gray-400">
-              Kitchen Excellence
+        <div className="mx-auto flex min-w-0 max-w-7xl items-center justify-between gap-0 overflow-x-clip px-1.5 sm:gap-2 sm:px-4">
+          {/* BRAND MONOGRAM */}
+          <Link to="/" aria-label="AG Traders home" className="group flex shrink-0 items-center gap-2 sm:gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6A84B] font-serif text-lg font-bold text-[#BD8F32] transition group-hover:bg-[#101F36] group-hover:text-[#E9D39B] sm:h-12 sm:w-12 sm:text-xl">
+              AG
+            </span>
+            <span className="flex flex-col">
+              <span className="text-[11px] font-black uppercase tracking-[0.14em] text-[#101F36] sm:text-sm">AG Traders</span>
+              <span className="hidden text-[9px] font-semibold tracking-[0.08em] text-gray-500 sm:block">WOODEN HOME. HAPPY HOME.</span>
             </span>
           </Link>
 
@@ -196,11 +191,11 @@ export default function Header() {
                   }`}
                 >
                   {item.name}
-                  {item.name === "Products" && (
+                  {item.name === "Shop" && (
                     <FaChevronDown className="text-[10px] group-hover:rotate-180 transition-transform" />
                   )}
                 </Link>
-                {item.name === "Products" && (
+                {item.name === "Shop" && (
                   <div className="absolute left-1/2 -translate-x-1/2 top-full pt-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
                     <div className="w-[min(950px,calc(100vw-2rem))] max-h-[calc(100vh-7rem)] overflow-y-auto bg-white rounded-3xl shadow-2xl border overflow-hidden">
                       <div className="bg-linear-to-r from-orange-500 to-orange-600 p-6">
@@ -253,7 +248,7 @@ export default function Header() {
           </nav>
 
           {/* ACTIONS */}
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 md:gap-4">
+          <div className="flex shrink-0 items-center gap-0 sm:gap-2 md:gap-4">
             {/* Search Box */}
             <div className="hidden md:block relative" ref={searchRef}>
               <div className="relative flex items-center group">
@@ -262,7 +257,7 @@ export default function Header() {
                 />
                 <input
                   type="text"
-                  placeholder="Find your tool..."
+                  placeholder="Search kitchenware..."
                   className="bg-gray-100 rounded-full pl-10 pr-4 py-2 text-sm w-48 lg:w-64 focus:ring-4 focus:ring-orange-500/10 focus:bg-white outline-none transition-all border border-transparent focus:border-orange-500/20 font-medium"
                   value={searchQuery}
                   onKeyDown={handleSearchSubmit}
@@ -304,7 +299,7 @@ export default function Header() {
                                 {p.name}
                               </p>
                               <p className="text-xs text-orange-600 font-bold">
-                                ₹{p.price}
+                                {isVerifiedCatalogProduct(p) ? `₹${p.price}` : "Price on request"}
                               </p>
                             </div>
                           </button>
@@ -344,7 +339,7 @@ export default function Header() {
 
             {/* PROFILE */}
             <div className="relative" ref={profileRef}>
-              {user ? (
+              {user && !user.isAnonymous ? (
                 <button
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
                   className="flex items-center ml-2 border-2 border-orange-500 rounded-full p-0.5"
@@ -357,6 +352,14 @@ export default function Header() {
                     className="w-8 h-8 rounded-full"
                     alt="User"
                   />
+                </button>
+              ) : user?.isAnonymous ? (
+                <button
+                  type="button"
+                  onClick={() => setIsProfileOpen(!isProfileOpen)}
+                  className="ml-2 rounded-full border border-orange-400 px-3 py-2 text-[10px] font-black text-[#101F36]"
+                >
+                  GUEST
                 </button>
               ) : (
                 <Link
@@ -378,24 +381,39 @@ export default function Header() {
                   >
                     <div className="px-4 py-3 border-b mb-2">
                       <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                        Account
+                        {user?.isAnonymous ? "Guest checkout" : "Account"}
                       </p>
                       <p className="text-sm font-black text-gray-900 truncate">
-                        {user?.email}
+                        {user?.email || "Anonymous session"}
                       </p>
                     </div>
-                    <Link
-                      to="/profile"
-                      className="block px-4 py-2 text-sm font-bold text-gray-700 hover:bg-orange-50 rounded-xl mb-1"
-                    >
-                      My Profile
-                    </Link>
+                    {!user?.isAnonymous && (
+                      <Link
+                        to="/profile"
+                        className="block px-4 py-2 text-sm font-bold text-gray-700 hover:bg-orange-50 rounded-xl mb-1"
+                      >
+                        My Profile
+                      </Link>
+                    )}
                     <Link
                       to="/orders"
                       className="block px-4 py-2 text-sm font-bold text-gray-700 hover:bg-orange-50 rounded-xl mb-1"
                     >
                       My Orders
                     </Link>
+                    {user?.isAnonymous && (
+                      <div className="px-4 py-2">
+                        <p className="text-[11px] leading-4 text-gray-500">
+                          Guest order history stays with this anonymous session.
+                        </p>
+                        <Link
+                          to="/login"
+                          className="mt-2 inline-block text-xs font-bold text-orange-700"
+                        >
+                          Sign in
+                        </Link>
+                      </div>
+                    )}
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 text-sm text-red-600 font-black hover:bg-red-50 rounded-xl"
@@ -410,7 +428,7 @@ export default function Header() {
             {/* Mobile Toggle */}
             <button
               aria-label={isMobileOpen ? "Close menu" : "Open menu"}
-              className="lg:hidden shrink-0 rounded-xl p-2 text-2xl text-gray-700 hover:bg-orange-50"
+              className="shrink-0 rounded-xl p-1.5 text-2xl text-gray-700 hover:bg-orange-50 lg:hidden"
               onClick={() => setIsMobileOpen(!isMobileOpen)}
             >
               {isMobileOpen ? <RiCloseLine /> : <RiMenuFill />}
@@ -478,7 +496,7 @@ export default function Header() {
               <div className="flex flex-col gap-6">
                 {menuItems.map((item) => (
                   <div key={item.name}>
-                    {item.name === "Products" ? (
+                    {item.name === "Shop" ? (
                       <div className="space-y-4">
                         <button
                           onClick={() =>
@@ -536,7 +554,7 @@ const HeaderIcon = ({ to, icon, count, label }) => (
   <Link
     to={to}
     aria-label={label}
-    className="p-2 sm:p-3 relative hover:bg-orange-50 rounded-2xl transition-all group"
+    className="relative rounded-2xl p-1.5 transition-all hover:bg-orange-50 group sm:p-3"
   >
     <span className="text-xl text-gray-700 group-hover:text-orange-600">
       {icon}

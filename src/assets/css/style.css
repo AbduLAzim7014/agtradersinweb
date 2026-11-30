@@ -1,17 +1,43 @@
 @import "tailwindcss";
 
+@theme {
+  --color-orange-50: #fbf7ec;
+  --color-orange-100: #f3e8c9;
+  --color-orange-200: #e9d39b;
+  --color-orange-300: #dfbd70;
+  --color-orange-400: #d9b052;
+  --color-orange-500: #d6a84b;
+  --color-orange-600: #bd8f32;
+  --color-orange-700: #956c20;
+  --color-orange-800: #79551f;
+  --color-orange-900: #61451c;
+  --color-orange-950: #47330b;
+  --color-gray-50: #fbfaf6;
+  --color-gray-100: #f1eee6;
+  --color-gray-200: #e5e0d6;
+  --color-gray-300: #d2ccc0;
+  --color-gray-400: #99938a;
+  --color-gray-500: #716f69;
+  --color-gray-600: #555d68;
+  --color-gray-700: #34445a;
+  --color-gray-800: #1b2c45;
+  --color-gray-900: #101f36;
+  --color-gray-950: #091525;
+}
+
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --ag-navy: #101f36;
+  --ag-gold: #d6a84b;
+  --ag-ivory: #f8f5ef;
+  --ag-wood: #95633e;
+  --ag-white: #ffffff;
 }
 
 body {
   min-height: 100vh;
-  background: radial-gradient(
-    circle at top,
-    #fff7ed,
-    #fff3e0 25%,
-    #f8fafc 100%
-  );
+  background: var(--ag-ivory);
+  color: var(--ag-navy);
   font-family:
     Inter,
     system-ui,
@@ -19,6 +45,41 @@ body {
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ag-gold);
+  outline-offset: 3px;
+}
+
+.ag-display {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.035em;
+}
+
+.ag-grain {
+  background-image: linear-gradient(
+    135deg,
+    rgba(214, 168, 75, 0.1),
+    transparent 42%,
+    rgba(149, 99, 62, 0.08)
+  );
+}
+
+.ag-card-shadow {
+  box-shadow: 0 24px 70px rgba(16, 31, 54, 0.09);
 }
 
 .loading-img {
@@ -156,6 +217,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .home-product-float,
   .home-product-glow,
   .home-orbit-one,
